@@ -1,6 +1,6 @@
 ---
 import '../styles/global.css';
-import { site, hero, engage, banner, copied } from '../data/site';
+import { site, hero, engage, banner } from '../data/site';
 
 // image: the name of a picture in public/share/, shown when a link to the page is shared.
 interface Props { title?: string; description?: string; image?: string; imageAlt?: string }
@@ -63,7 +63,6 @@ const jsonLd = {
     <a class="skip" href="#main">Skip to content</a>
     {banner && <p class="banner">{banner}</p>}
     <slot />
-    <template data-noted><p class="noted" role="status">{copied}</p></template>
     <script>import '../scripts/page';</script>
   </body>
 </html>

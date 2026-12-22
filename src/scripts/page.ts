@@ -49,11 +49,4 @@ if (navigator.clipboard) {
     });
   }
 }
-
-// Somebody copies text from a site about copying and pasting. Say so, once. Nothing is remembered.
-document.addEventListener('copy', () => {
-  const note = document.querySelector<HTMLTemplateElement>('template[data-noted]')!.content.firstElementChild!.cloneNode(true) as HTMLElement;
-  document.body.append(note);
-  setTimeout(() => note.remove(), 6000);
-}, { once: true });
 export {};

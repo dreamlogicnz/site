@@ -1,16 +1,12 @@
 ---
+// The home page: what we do, who we are, the jobs people ask about, then price, data and getting in touch.
 import Base from '../layouts/Base.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
-import CopyPaste from '../components/CopyPaste.astro';
-import OneJob from '../components/OneJob.astro';
-import WorkedExamples from '../components/WorkedExamples.astro';
-import Reader from '../components/Reader.astro';
 import DataDiagram from '../components/DataDiagram.astro';
 import Jobs from '../components/Jobs.astro';
 import Steps from '../components/Steps.astro';
-import { reader } from '../data/reader';
-import { site, hero, examples, why, work, engage, data, about, contact, mailto } from '../data/site';
+import { site, hero, why, services, work, engage, data, about, contact, mailto } from '../data/site';
 ---
 <Base>
   <header class="dark hero">
@@ -24,33 +20,35 @@ import { site, hero, examples, why, work, engage, data, about, contact, mailto }
           <a class="btn btn-ghost" href={hero.secondaryCta.href}>{hero.secondaryCta.label}</a>
         </div>
       </div>
-      <CopyPaste />
+      <DataDiagram />
     </div>
   </header>
 
   <main id="main">
-    <section id="example" class="sec navy one-job">
-      <OneJob />
-    </section>
-
-    <section id="left" class="sec cloud">
+    <section class="sec navy why">
       <div class="wrap split">
-        <div>
-          <h2>{examples.heading}</h2>
-          <p class="intro">{examples.intro}</p>
-        </div>
-        <WorkedExamples />
+        <h2>{why.heading}</h2>
+        <div class="prose">{why.paragraphs.map((p) => <p>{p}</p>)}</div>
       </div>
     </section>
 
-    {reader.on && <Reader />}
+    <section id="what" class="sec">
+      <div class="wrap">
+        <h2>{services.heading}</h2>
+        <p class="intro">{services.intro}</p>
+        <ul class="services">
+          {services.items.map((s) => <li><h3>{s.title}</h3><p>{s.body}</p></li>)}
+        </ul>
+      </div>
+    </section>
 
-    <section class="sec why">
+    <section id="about" class="sec cloud">
       <div class="wrap split">
-        <h2>{why.heading}</h2>
-        <div class="why-body">
-          {why.paragraphs.map((p) => <p>{p}</p>)}
-          <DataDiagram />
+        <h2>{about.heading}</h2>
+        <div class="prose">
+          {about.paragraphs.map((p) => <p>{p}</p>)}
+          <p class="statement">{about.statement}</p>
+          {about.more.map((p) => <p>{p}</p>)}
         </div>
       </div>
     </section>
@@ -60,6 +58,7 @@ import { site, hero, examples, why, work, engage, data, about, contact, mailto }
         <h2>{work.heading}</h2>
         <p class="intro">{work.intro}</p>
         <Jobs />
+        <p class="all"><a href="#contact">{work.other}</a></p>
       </div>
     </section>
 
@@ -72,24 +71,11 @@ import { site, hero, examples, why, work, engage, data, about, contact, mailto }
       </div>
     </section>
 
-    <section id="about" class="sec">
-      <div class="wrap split">
-        <h2>{about.heading}</h2>
-        <div class="about-body">
-          {about.paragraphs.slice(0, 2).map((p) => <p>{p}</p>)}
-          <p class="statement">{about.statement}</p>
-          <details>
-            <summary>{about.moreLabel}</summary>
-            {[...about.paragraphs.slice(2), ...about.more].map((p) => <p>{p}</p>)}
-          </details>
-        </div>
-      </div>
-    </section>
-
-    <section id="data" class="sec cloud">
+    <section id="data" class="sec">
       <div class="wrap split">
         <h2>{data.heading}</h2>
-        <div class="data-body">
+        <div class="prose">
+          <p>{data.intro}</p>
           <ul class="points">{data.short.map((x) => <li>{x}</li>)}</ul>
           <p class="all"><a href="/security/">{data.more}</a></p>
         </div>
@@ -130,13 +116,17 @@ import { site, hero, examples, why, work, engage, data, about, contact, mailto }
   h1 { font-size: var(--step-4); font-weight: 300; letter-spacing: -0.035em; line-height: 1.02; max-width: 7.9em; }
   .lead { margin-top: 1.5rem; max-width: 34rem; font-size: var(--step-1); font-weight: 300; line-height: 1.5; color: var(--mist); }
 
-  /* Carries on from the opening, so it doesn't need all the room above it */
-  .one-job { padding-top: clamp(1.5rem, 3vw, 2.5rem); }
+  /* Says what the diagram above it shows, so it doesn't need all the room above it */
+  .why { padding-top: clamp(1rem, 2vw, 1.5rem); }
+  .prose { display: grid; gap: 1.25rem; max-width: 40rem; font-size: var(--step-1); font-weight: 300; line-height: 1.55; }
 
-  /* AI and data: the dark middle of the page */
-  .why { background: radial-gradient(ellipse at 15% 85%, #2c3f4d 0%, var(--navy) 60%); color: var(--mist); }
-  .why h2 { color: #fff; }
-  .why-body, .about-body, .data-body { display: grid; gap: 1.25rem; max-width: 40rem; font-size: var(--step-1); font-weight: 300; line-height: 1.55; }
+  /* What we do */
+  .services { display: grid; margin: clamp(2rem, 5vw, 3.25rem) 0 0; padding: 0; list-style: none; }
+  .services li { padding-block: 1.25rem 1.6rem; border-top: 1px solid var(--slate); }
+  .services h3 { font-size: var(--step-2); font-weight: 600; line-height: 1.2; text-wrap: balance; }
+  .services p { margin-top: 0.6rem; max-width: 34rem; color: var(--ink-2); text-wrap: pretty; }
+  @media (width >= 44rem) { .services { grid-template-columns: 1fr 1fr; column-gap: 3rem; } .services li { padding-block: 1.5rem 2.25rem; } }
+  @media (width >= 68rem) { .services { grid-template-columns: repeat(3, 1fr); column-gap: 3.5rem; } }
 
   /* Links to the longer version */
   .all { font-weight: 400; font-size: var(--step-1); }
@@ -151,11 +141,6 @@ import { site, hero, examples, why, work, engage, data, about, contact, mailto }
 
   /* Who we are */
   .statement { margin-block: 0.75rem; font-size: var(--step-3); font-weight: 300; line-height: 1.12; letter-spacing: -0.03em; text-wrap: balance; }
-  details p { margin-top: 1.1rem; }
-  summary { width: fit-content; padding-block: 0.35rem; color: var(--orange-ink); font-weight: 400; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; list-style: none; }
-  summary::-webkit-details-marker { display: none; }
-  summary:hover { color: var(--ink); }
-  @media print { details::details-content { content-visibility: visible; height: auto; } }
 
   /* Contact */
   .next-steps { margin: 2.5rem 0 0; padding: 0; list-style: none; counter-reset: step; display: grid; gap: 1.5rem; max-width: 60rem; }
