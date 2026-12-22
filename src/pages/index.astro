@@ -4,6 +4,7 @@ import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import CopyPaste from '../components/CopyPaste.astro';
 import Jobs from '../components/Jobs.astro';
+import Film from '../components/Film.astro';
 import WorkedExamples from '../components/WorkedExamples.astro';
 import DataDiagram from '../components/DataDiagram.astro';
 import CostNow from '../components/CostNow.astro';
@@ -38,7 +39,11 @@ import {
       </div>
     </section>
 
-    <section id="example" class="sec cloud">
+    <section id="example" class="dark screen-only">
+      <Film />
+    </section>
+
+    <section id="deal" class="sec cloud">
       <div class="wrap">
         <h2>{examples.heading}</h2>
         <p class="intro">{examples.intro}</p>
@@ -178,7 +183,7 @@ import {
 
 <style>
   /* Hero */
-  .hero { padding-bottom: clamp(3rem, 7vw, 5.5rem); }
+  .hero { overflow: hidden; overflow: clip; padding-bottom: clamp(3rem, 7vw, 5.5rem); }
   .hero-grid { display: grid; align-items: center; gap: 3rem; padding-top: clamp(2.5rem, 6vw, 4.5rem); }
   @media (width >= 60rem) { .hero-grid { grid-template-columns: 1fr 1fr; gap: 4rem; } }
   h1 { font-size: var(--step-4); font-weight: 300; letter-spacing: -0.035em; line-height: 1.02; max-width: 7.9em; }

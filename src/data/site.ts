@@ -101,12 +101,24 @@ export const work = {
   more: 'See the whole job',
 };
 
+// The same forty invoices, as one scene the visitor scrolls through. These are the words; the paper is drawn by
+// src/scripts/film.ts. The numbers have to match the opening and the first worked example.
+export const film = {
+  beats: [
+    { title: 'One job, start to finish', body: 'Say 40 supplier invoices come in this week, and no two suppliers lay theirs out the same.' },
+    { title: 'Each one is read and checked', body: 'Against what you ordered, your price list and what you’ve already been billed for.' },
+    { count: 37, title: 'match', body: 'They go into your accounts, ready to approve.' },
+    { count: 3, title: 'need you', body: 'Something doesn’t add up, so they stop and wait for a person, with the reason.' },
+  ],
+  tally: { read: 'read', matched: 'matched', stopped: 'stopped' },
+};
+
 // Worked examples: what an automated job looks like from the customer's side. The visitor picks one.
 // The numbers are made up, but each has to add up: the first count is the other two together, and the
 // last count is how many are in the queue. `npm run check` tests this.
 export const examples = {
-  heading: 'One job, start to finish',
-  intro: 'Pick one, then deal with the three that need you.',
+  heading: 'Now deal with the three',
+  intro: 'This is all that’s left for a person to do. Try it with the invoices, or pick a different job.',
   choose: 'Choose a job',
   queueTitle: 'Waiting for you',
   again: 'Start again',
@@ -116,6 +128,8 @@ export const examples = {
       id: 'invoices',
       tab: 'Invoices',
       intro: 'Say 40 supplier invoices come in this week.',
+      // Used instead of the intro and the steps when the visitor has just scrolled through the scene above.
+      filmed: { title: 'The other 37 are done.', body: 'They’re in your accounts, ready to approve. These three come with the facts beside them, so you can decide and move on.' },
       steps: [
         { count: 40, title: 'come in', body: 'Each one is read as it lands, even when every supplier lays theirs out differently.' },
         { count: 37, title: 'match', body: 'Every line agrees with the order and your price list. They go into your accounts, ready to approve.' },

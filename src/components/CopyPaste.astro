@@ -1,7 +1,9 @@
 ---
 // The opening, acted out: a cursor copies one invoice at a time into the accounts, then the switch goes
 // to Automated and the pile is dealt with. Words and invoices come from `demo` in src/data/site.ts.
-// It plays by itself once. After that it only moves when somebody uses the switch.
+// Automated, the pile takes off: forty sheets of paper in 3D (src/scripts/paper.ts), into the accounts. Where
+// a browser can't do that, the pile just goes down. It plays by itself once. After that it only moves when
+// somebody uses the switch.
 // Without JavaScript, or with reduced motion on, the finished picture shows.
 import { demo } from '../data/site';
 const first = demo.invoices[0];
@@ -48,6 +50,7 @@ const fields = ['supplier', 'number', 'date', 'total'] as const;
         <span data-say></span>
       </div>
     </div>
+    <canvas class="air" data-air hidden></canvas>
   </div>
   <div class="controls">
     <div class="switch" role="group" aria-label={demo.switchLabel} data-switch hidden>
@@ -76,6 +79,7 @@ const fields = ['supplier', 'number', 'date', 'total'] as const;
 </script>
 
 <script>
+  import type { Paper, Sheet } from '../scripts/paper';
   const root = document.querySelector<HTMLElement>('[data-cp]');
   if (root) {
     const demo = JSON.parse(root.dataset.cp!);
@@ -177,18 +181,135 @@ const fields = ['supplier', 'number', 'date', 'total'] as const;
       return false;
     }
 
+    // The paper, made ready while the first act is on so that nothing stutters when it's wanted.
+    let paper: Paper | null = null, kit: typeof import('../scripts/paper');
+    const ready = async () => {
+      if (paper && !paper.dead) return paper;
+      try {
+        [kit] = await Promise.all([import('../scripts/paper'), ...[300, 400, 600].map((w) => document.fonts.load(`${w} 40px Outfit`))]);
+        paper = new kit.Paper($('[data-air]') as HTMLCanvasElement, 1);
+      } catch { paper = null; }
+      return paper;
+    };
+    const clearAir = () => {
+      delete root.dataset.fly;
+      if (!paper || $('[data-air]').hidden) return;
+      paper.close();
+      paper = null;
+      // A canvas can't be used again once it has let go of its memory.
+      const old = $('[data-air]'), next = old.cloneNode() as HTMLElement;
+      next.hidden = true;
+      old.replaceWith(next);
+    };
+    // Run a drawing for so many milliseconds, standing still while paused or off the screen.
+    const frames = (ms: number, id: number, draw: (t: number) => void) => new Promise<void>((done, stop) => {
+      let t = 0, last = performance.now();
+      const tick = (now: number) => {
+        if (!alive(id)) return stop(new Error('stopped'));
+        if (!paused && seen) t += Math.min(50, now - last);
+        last = now;
+        draw(Math.min(t, ms));
+        if (t >= ms) done(); else requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    });
+
+    // The pile takes off. Thirty-seven go into the accounts. Three are held back, then join the list of what needs you.
+    async function fly(id: number, sky: Paper) {
+      const { sheet, blend, mix, span, ease, out, dice, STOPPED } = kit;
+      const air = $('[data-air]');
+      air.hidden = false;
+      sky.fit();
+      const pileAt = sky.spot(inv), list = sky.spot($('[data-feed]')), window_ = sky.spot($('.acc')), rows = Array.from($('.stopped').children).map((li) => sky.spot(li));
+      const S = sky.spot(scene).w, em = parseFloat(getComputedStyle(scene).fontSize), done = Number(count.textContent!.split(' ')[0]) - 1, total = demo.of - done;
+      const stops = [Math.round(total * 0.3), Math.round(total * 0.55), Math.round(total * 0.82)];
+      const each = 1350, spread = 1750, held = each + spread + 260, end = held + 620;
+      const leaves = (j: number) => spread * Math.pow(j / total, 0.82);
+      sky.wide = pileAt.w / pileAt.h;
+      // Where the three hang: spread across the accounts, but never off the edge of the window.
+      const from = window_.x - window_.w * 0.31, edge = document.documentElement.clientWidth - air.getBoundingClientRect().left - sky.w / 2;
+      const gap = (Math.min(window_.x + window_.w * 0.31, edge - 20 - pileAt.h * 0.42 * sky.wide * 0.62) - from) / 2;
+      let landedBefore = -1;
+      await frames(end, id, (t) => {
+        const sheets: Sheet[] = [];
+        let gone = 0, landed = 0, waiting = 0;
+        for (let j = 0; j < total; j++) if (t > leaves(j)) gone = j + 1;
+        for (let j = 0; j < total; j++) {
+          const stop = stops.indexOf(j), d = (n: number) => dice(j + 3, n), c = (n: number) => d(n) - 0.5, art = stop < 0 ? (j ? (done + j * 3) % 8 : done % 4) : STOPPED + stop;
+          const u = span(t, leaves(j), leaves(j) + each), under = j - gone;
+          if (u === 0) {
+            // Still in the pile. Only the top few can be seen.
+            if (under < 5) sheets.push(sheet({ art, x: pileAt.x + under * em * 0.32, y: pileAt.y - under * em * 0.26, z: -under * 2, h: pileAt.h, rz: under ? (under % 2 ? 0.012 : -0.02) * under : 0, dim: under ? 0.1 + under * 0.05 : 0 }));
+            continue;
+          }
+          // Up off the pile, over the top and down into the accounts.
+          const e = u * u * (3 - 2 * u), v = 1 - e, up = S * mix(0.4, 0.72, d(1));
+          const to = { x: list.x + c(2) * list.w * 0.5, y: list.y + list.h * 0.3 }, turns = d(3) < 0.5 ? -1 : 1;
+          const b = (p0: number, p1: number, p2: number, p3: number) => v * v * v * p0 + 3 * v * v * e * p1 + 3 * v * e * e * p2 + e * e * e * p3;
+          const arc = Math.sin(e * Math.PI), over = sheet({
+            art,
+            x: b(pileAt.x, pileAt.x - S * mix(0.02, 0.3, d(4)), to.x + S * mix(-0.15, 0.42, d(5)), to.x),
+            y: b(pileAt.y, pileAt.y + up, to.y + up * 1.05, to.y),
+            z: b(0, S * mix(0.1, 0.5, d(6)), S * mix(-0.1, 0.45, d(7)), 10),
+            // One in four goes right over. The rest swoop, so there are more faces than backs.
+            rx: (j % 4 ? Math.sin(u * Math.PI * 2) * mix(-0.9, -0.3, d(8)) : e * Math.PI * 2 * turns), ry: Math.sin(u * Math.PI * 1.5) * v * c(9) * 3, rz: arc * c(10) * 2,
+            h: pileAt.h * mix(mix(1, 0.74, out(Math.min(1, e * 2.2))), 0.2, ease(span(e, 0.5, 1))),
+            bend: Math.sin(u * Math.PI) * mix(0.7, 1.6, d(11)) * turns, dir: mix(1, 2.1, d(12)),
+          });
+          // Lift it clear of the pile before it starts to turn.
+          over.z += pileAt.h * (Math.abs(Math.sin(over.rx)) * 0.55 + Math.abs(Math.sin(over.ry)) * 0.4 + Math.abs(over.bend) * 0.16) * (1 - ease(span(e, 0.1, 0.75)));
+          if (stop < 0) {
+            over.a = 1 - span(u, 0.93, 1);
+            if (u > 0.94) landed++;
+            sheets.push(over);
+          } else {
+            // It won't go in. It waits over the window until the rest are done, then drops into the list below.
+            const hang = sheet({ art, hot: 1, x: from + stop * gap, y: window_.y - window_.h * 0.16 + Math.sin(t / 340 + stop * 2) * em * 0.25, z: 40 + stop * 34, h: pileAt.h * 0.42, rz: [0.07, -0.05, 0.06][stop], ry: Math.sin(t / 420 + stop) * 0.12, bend: 0.2 });
+            const s1 = ease(span(u, 0.5, 1));
+            const at = blend(over, hang, s1);
+            at.hot = span(u, 0.55, 0.8);
+            if (u > 0.8) waiting++;
+            const drop = ease(span(t, held + stop * 90, held + stop * 90 + 420)), row = rows[stop];
+            sheets.push(blend(at, { ...hang, x: row.x - row.w / 2 + em * 0.35, y: row.y, z: 10, h: em * 1.2, rz: 0, ry: 0, bend: 0, a: 0 }, drop));
+          }
+        }
+        sky.draw(sheets);
+        root!.dataset.fly = ''; // the page's own pile goes only once this one is there
+        if (landed + waiting !== landedBefore) {
+          landedBefore = landed + waiting;
+          const n = done + landed;
+          count.textContent = `${Math.min(demo.of, done + landed + waiting)} of ${demo.of}`;
+          ok.textContent = String(Math.min(demo.matched, n));
+          need.textContent = String(waiting);
+          feed.forEach((li, i) => {
+            const v = demo.invoices[(n + i) % demo.invoices.length];
+            li.children[0].textContent = v.supplier;
+            li.children[1].textContent = v.total;
+          });
+        }
+      });
+    }
+
     // Automated: the pile goes, thirty-seven land in the accounts, three wait for a person.
     async function automated(id: number) {
       press('auto');
       say.textContent = '';
       clear();
       status.textContent = demo.status.running;
+      ok.textContent = '0';
+      need.textContent = '0';
+      const sky = await ready();
+      if (!alive(id)) return;
       set('auto', 'run');
+      if (sky) {
+        await fly(id, sky);
+        finish();
+        clearAir();
+        return;
+      }
       const from = Number(count.textContent!.split(' ')[0]) || 1;
       const time = 2300;
       let t = 0, shown = -1;
-      ok.textContent = '0';
-      need.textContent = '0';
       while (t < time) {
         await wait(45, id);
         t += 45;
@@ -226,6 +347,7 @@ const fields = ['supplier', 'number', 'date', 'total'] as const;
     const start = async (mode: string, chosen: boolean) => {
       const id = ++run;
       paused = false;
+      clearAir();
       pause.textContent = demo.pause;
       try {
         if (mode === 'hand') {
@@ -235,7 +357,8 @@ const fields = ['supplier', 'number', 'date', 'total'] as const;
             return;
           }
           // Played by itself, it gives up part way through the second invoice. Chosen, it keeps going.
-          if (await byHand(id, chosen ? Infinity : 5)) await start('auto', false);
+          setTimeout(() => { if (alive(id)) ready(); }, 700);
+          if (await byHand(id, chosen ? Infinity : 3)) await start('auto', false);
         } else if (still) finish();
         else await automated(id);
       } catch { /* another act has started */ }
@@ -258,7 +381,11 @@ const fields = ['supplier', 'number', 'date', 'total'] as const;
 
 <style>
   .cp { width: 100%; max-width: 36rem; margin: 0; }
-  .stage { container-type: inline-size; }
+  .stage { position: relative; container-type: inline-size; }
+  /* Room for the paper to fly in, over the top of everything around it. */
+  .air { position: absolute; z-index: 4; inset: -60% -22% -14%; width: 144%; height: 174%; pointer-events: none; }
+  @media (width < 60rem) { .air { inset: -110% -14% -14%; width: 128%; height: 224%; } }
+  .air[hidden] { display: none; }
   .scene { position: relative; aspect-ratio: 100 / 80; font-size: clamp(0.68rem, 2.6cqw, 0.9rem); line-height: 1.35; color: var(--ink); }
   .scene p { margin: 0; white-space: nowrap; }
   .scene b, .scene strong { font-weight: 600; }
@@ -311,6 +438,7 @@ const fields = ['supplier', 'number', 'date', 'total'] as const;
 
   /* The one automated line */
   .line { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .line { transition: opacity 0.4s; }
   .line path { fill: none; stroke: var(--orange); stroke-width: 4px; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
 
   .cursor { position: absolute; top: 0; left: 0; z-index: 3; transform: translate(7em, 26em); transition: transform 0.4s cubic-bezier(0.45, 0.05, 0.3, 1), opacity 0.3s; }
@@ -322,6 +450,8 @@ const fields = ['supplier', 'number', 'date', 'total'] as const;
   /* Which act is on */
   [data-mode='hand'] :is(.line, .list, .tray), [data-mode='auto'] :is(.form, .cursor) { opacity: 0; }
   [data-phase='done'] .pile { opacity: 0; }
+  [data-fly] .pile { visibility: hidden; }
+  [data-fly][data-phase='run'] .line { opacity: 0; }
   [data-mode='auto'][data-phase='run'] .tray { opacity: 0; }
   [data-mode='auto'][data-phase='run'] .stopped li { opacity: 0; translate: 0 0.5em; }
   [data-phase='done'] .feed { opacity: 0; }
