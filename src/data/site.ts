@@ -17,6 +17,7 @@ export const banner: string | null = null;
 
 export const nav = [
   { href: '#work', label: 'What we automate' },
+  { href: '#example', label: 'How it works' },
   { href: '#engage', label: 'Pricing' },
   { href: '#data', label: 'Data and security' },
   { href: '#contact', label: 'Contact' },
@@ -26,7 +27,7 @@ export const hero = {
   heading: 'Stop paying people to copy and paste.',
   lead: 'We automate the repetitive work between your systems. Fixed price, live in weeks, and looked after by us once it’s running.',
   primaryCta: { label: 'Book a free first call', subject: 'First call' },
-  secondaryCta: { label: 'See how it works', href: '#engage' },
+  secondaryCta: { label: 'See how it works', href: '#example' },
 };
 
 // The animated diagram beside the hero heading.
@@ -42,12 +43,12 @@ export const flow = {
   doneLines: ['Runs on its own.', 'Only the exceptions reach a person.'],
 };
 
-// Why AI needs DreamLogic: the data problem. Sits between the hero and the sectors.
+// Why AI needs DreamLogic: the data problem. Follows the worked example.
 export const why = {
   heading: 'AI is only as good as the data you give it',
   paragraphs: [
     'AI is remarkably good at spotting patterns, reasoning through messy information and making judgement calls. But in most businesses, the data it needs is scattered across inboxes, spreadsheets, job systems and accounts, and nothing brings it together.',
-    'That’s the gap we fill. We connect your systems, bring the data together cleanly and put AI to work on it, so it can analyse, recommend and act on your real business, within limits you set, not just answer questions in a chat window.',
+    'That’s the gap we fill. We connect your systems, bring the data together cleanly and put AI to work on your real business, not just in a chat window.',
   ],
   // Diagram under the paragraphs. Four sources and three outcomes is the designed fit.
   diagram: {
@@ -61,6 +62,7 @@ export const why = {
       { title: 'Act', body: 'Within limits you set' },
     ],
   },
+  closing: 'Automating one job saves hours. Joining up the data behind it answers bigger questions: which jobs lose money, where the time goes and what keeps going wrong.',
 };
 
 export const work = {
@@ -72,7 +74,7 @@ export const work = {
     {
       sector: 'Retyping between systems',
       byHand: 'Job sheets, supplier emails and reports keyed into the job system, the accounts and a spreadsheet or two.',
-      automated: 'Data picked up as it arrives and entered once, everywhere it needs to go. Timesheets, orders and invoices drafted and ready to check.',
+      automated: 'Entered once, everywhere it needs to go. Timesheets, orders and invoices drafted, ready to check.',
     },
     {
       sector: 'Matching money',
@@ -80,40 +82,139 @@ export const work = {
       automated: 'Every payment matched as it lands. Only the mismatches reach a person.',
     },
     {
+      sector: 'Knowing what a job cost',
+      byHand: 'Hours, travel and materials added up from three different systems, if anyone gets to it.',
+      automated: 'Time on site, travel and vehicle costs pulled together for every job, beside the price you quoted.',
+    },
+    {
       sector: 'Sorting what comes in',
-      byHand: 'Queries and requests arriving by email, phone and web form, read and sorted into queues by a person.',
-      automated: 'Each request classified, checked against your records and routed with a summary, before anyone opens it.',
+      byHand: 'Requests arriving by email, phone and web form, read and sorted by a person.',
+      automated: 'Each one classified, checked against your records and routed with a summary, before anyone opens it.',
     },
     {
       sector: 'Pulling reports together',
-      byHand: 'Monthly reports, compliance records and reviews pieced together by hand from data spread across several systems.',
-      automated: 'Data gathered and combined as it changes. Reports and findings drafted for a person to review and sign off.',
+      byHand: 'Monthly reports and compliance records pieced together from several systems.',
+      automated: 'Data gathered as it changes. Reports drafted for a person to review and sign off.',
     },
     {
       sector: 'Deciding from live data',
-      byHand: 'Someone checking the forecast, sensors or site readings and deciding whether to spray, irrigate, send crews out or hold off.',
-      automated: 'Weather, sensor and operational data checked continuously against your rules. The call made or recommended, with the reasoning shown.',
+      byHand: 'Someone checking the forecast, sensors or site readings, then deciding whether to spray, irrigate or send crews out.',
+      automated: 'Live data checked continuously against your rules. The call made or recommended, with the reasoning shown.',
     },
   ],
+};
+
+// The worked example: what an automated job looks like from the customer's side.
+// The numbers are made up, but they have to add up: 40 = 37 + 3, and three items in the queue.
+export const example = {
+  heading: 'One job, start to finish',
+  intro: 'Take supplier invoices. Say 40 come in this week.',
+  steps: [
+    { count: '40', title: 'come in', body: 'Each one is read as it lands, even when every supplier lays theirs out differently.' },
+    { count: '37', title: 'match', body: 'Every line agrees with the order and your price list. They go into your accounts, ready to approve.' },
+    { count: '3', title: 'need you', body: 'Something doesn’t add up, so they stop and wait for a person, with the reason.' },
+  ],
+  queue: {
+    title: 'Waiting for you',
+    items: [
+      {
+        title: 'The price is over your list',
+        facts: [
+          { label: 'Invoiced', value: '$7.40 each' },
+          { label: 'Your price list', value: '$6.85 each' },
+          { label: 'Difference on 60', value: '$33.00' },
+        ],
+        reason: 'That’s 8% over. You set the limit at 5%.',
+        choices: [
+          { label: 'Query it', result: 'Query to the supplier drafted, ready for you to send.' },
+          { label: 'Approve it', result: 'Approved by you and entered in the accounts.' },
+        ],
+      },
+      {
+        title: 'It might be a duplicate',
+        facts: [
+          { label: 'This invoice', value: '20418, $1,264.00' },
+          { label: 'Monday’s invoice', value: '20391, $1,264.00' },
+        ],
+        reason: 'Same supplier, same total, same delivery date.',
+        choices: [
+          { label: 'Hold it', result: 'On hold. A note asking which one stands is drafted.' },
+          { label: 'Pay both', result: 'Both entered, with your decision on the record.' },
+        ],
+      },
+      {
+        title: 'Nobody seems to have ordered it',
+        facts: [
+          { label: 'Order number', value: 'Blank' },
+          { label: 'Closest match', value: 'None in 90 days' },
+        ],
+        reason: 'There’s nothing on order to check it against, so it won’t guess.',
+        choices: [
+          { label: 'Ask the site manager', result: 'Question sent. The answer comes back to you with the invoice.' },
+          { label: 'Approve it', result: 'Approved by you and entered in the accounts.' },
+        ],
+      },
+    ],
+    done: {
+      title: 'All 40 done. You looked at three.',
+      body: 'Whoever used to key in the other 37 has that time back.',
+      again: 'Start again',
+    },
+  },
+  note: 'An example with made-up numbers. You set the limits, so you decide what gets stopped.',
+};
+
+// The other ways a business could deal with the same job, and when each is the right call.
+export const options = {
+  heading: 'What else could you do?',
+  intro: 'There are four other ways to deal with the copying and pasting. Sometimes one of them is the right call.',
+  items: [
+    {
+      title: 'Leave it as it is',
+      body: 'Fine if it’s an hour or two a month. If it’s every week, the hours grow as the business does.',
+    },
+    {
+      title: 'Hire someone to fix it',
+      body: 'Right if there’s enough to keep them busy for good. Otherwise you need one person who can map a process, connect systems, build with AI and keep it all running. That’s four jobs in one ad.',
+    },
+    {
+      title: 'Ask your IT provider',
+      body: 'They keep your systems running and secure. Redesigning the work that happens between those systems is a different job, and we’re happy to do it alongside them.',
+    },
+    {
+      title: 'Use the AI you already pay for',
+      body: 'Do, for writing, searching and summarising. But a licence doesn’t join your systems up. Someone still has to build that, set the limits and keep it working.',
+    },
+  ],
+  us: {
+    title: 'When it’s us',
+    points: [
+      'The job comes round every week.',
+      'It crosses two or more systems.',
+      'The people doing it were hired for something else.',
+    ],
+    body: 'If that’s your job, it’s worth a call.',
+    cta: 'Book a free first call',
+  },
 };
 
 export const engage = {
   heading: 'Three steps, each with a fixed price',
   intro:
-    'Start small, prove the saving, then let us run it. Save four hours a week for each of five people, and that’s around 1,000 hours a year. Prices are in NZD and exclude GST.',
+    'Start small, prove the saving, then let us run it. Save four hours a week for each of five people, and that’s around 1,000 hours a year.',
   steps: [
     {
       name: 'Automation Check',
       duration: 'Two weeks',
       price: '$4–6k',
-      body: 'We map one painful process, measure what it costs you, and give you a fixed quote to automate it.',
+      body: 'We map one painful process, measure what it costs you, and give you a fixed quote to automate it. If it won’t save more than it costs, we’ll tell you.',
       note: 'Credited in full against the Sprint that follows.',
     },
     {
       name: 'Automation Sprint',
       duration: 'Four to six weeks',
       price: '$15–35k fixed',
-      body: 'We build that one workflow, test it alongside your team, and put it live.',
+      body: 'We build that one workflow, test it alongside your team, and put it live. If it takes longer than we estimated, that’s on us.',
       note: 'Half on signing, half at go-live.',
     },
     {
@@ -124,28 +225,29 @@ export const engage = {
       note: 'Twelve-month term, renewing annually. Plus running costs such as AI usage and hosting, passed on at cost and capped by spending limits you agree. Any licences are set out in your statement of work.',
     },
   ],
+  currency: 'Prices are in New Zealand dollars.',
   aside:
     'Already know exactly what you want automated? Skip the Check. One call, and a fixed Sprint quote the same day.',
 };
 
 export const principles = {
-  heading: 'How we build',
+  heading: 'How we work',
   items: [
     {
-      title: 'Fixed price, agreed up front',
-      body: 'You know the cost before we start. If the build takes longer than we estimated, that’s on us.',
+      title: 'We start with the job as it’s really done',
+      body: 'Workarounds, spreadsheets and all. A demo takes an afternoon. The odd cases are the real work, so we go looking for them first.',
     },
     {
-      title: 'You know where your data goes',
-      body: 'Before anything goes live, we map what data goes where. Sensitive data stays where you choose, whether that’s your own country or your own hardware.',
+      title: 'Keep the systems you have',
+      body: 'Your job system, accounts and payroll stay put. We use proper integrations where they exist. Where they don’t, our automation works through the screens like your team does, so older systems join in too.',
     },
     {
-      title: 'Works with the systems you have',
-      body: 'We use proper integrations where they exist. Where they don’t, our automation works through the screens like your team does, so older systems join in too.',
+      title: 'We look after it once it’s live',
+      body: 'Suppliers change their forms. Software updates move things around. Noticing that and fixing it is our job.',
     },
     {
-      title: 'AI on your own hardware',
-      body: 'Where data can’t leave the building, we run AI models on your own equipment and look after them like everything else we build.',
+      title: 'You see what it saved',
+      body: 'We measure the job before we start, then report on it every month: what ran, what we fixed and the hours it saved.',
     },
   ],
 };
@@ -155,48 +257,42 @@ export const data = {
   heading: 'Data and security',
   intro:
     'Security and AI aren’t a trade-off. We design for both from the first conversation, so you get the benefit of AI and stay in control of your data.',
-  stackHeading: 'How we keep it safe',
-  stack: [
+  rows: [
     {
-      name: 'Reviewed changes',
-      role: 'Code and change history',
-      body: 'Every change is reviewed and recorded, so there’s always a full history of what we’ve built for you. Your data is always yours.',
-    },
-    {
-      name: 'Secure hosting',
-      role: 'Where it runs',
-      body: 'Runs on established cloud infrastructure, behind its security and access controls.',
-    },
-    {
-      name: 'Encryption',
-      role: 'In transit and at rest',
-      body: 'Encrypted in transit and at rest, wherever the systems involved support it.',
-    },
-    {
-      name: 'Secrets vaults',
-      role: 'Passwords and keys',
-      body: 'Logins and API keys live in dedicated vaults. Never in code, spreadsheets or email.',
-    },
-    {
-      name: 'Least-privilege access',
-      role: 'Who can see what',
-      body: 'Every system and AI model sees only what its job needs.',
+      name: 'Where your data goes',
+      body: 'Before anything goes live you get a data map: what’s touched, where it flows and which country it’s in. Your data is always yours.',
     },
     {
       name: 'AI models',
-      role: 'Chosen per job',
-      body: 'You know which provider sees which data and which country it’s in, and you choose the trade-off between cost, capability and where it runs.',
-    },
-  ],
-  writingHeading: 'What you get in writing',
-  writing: [
-    {
-      title: 'A statement of work',
-      body: 'Scope, price, timeline and what “done” means, signed before we start.',
+      body: 'Chosen per job. You know which provider sees which data, and you choose the trade-off between cost, capability and where it runs: overseas, in your own country or on your own hardware.',
     },
     {
-      title: 'A data map',
-      body: 'What data is touched, where it flows and which country it’s in. Agreed before go-live.',
+      name: 'AI on your own hardware',
+      body: 'Where data can’t leave the building, we run AI models on your own equipment and look after them like everything else we build.',
+    },
+    {
+      name: 'Least-privilege access',
+      body: 'Every system and AI model sees only what its job needs.',
+    },
+    {
+      name: 'Passwords and keys',
+      body: 'In dedicated vaults. Never in code, spreadsheets or email.',
+    },
+    {
+      name: 'Encryption',
+      body: 'In transit and at rest, wherever the systems involved support it.',
+    },
+    {
+      name: 'Hosting',
+      body: 'Established cloud infrastructure, behind its security and access controls.',
+    },
+    {
+      name: 'Changes',
+      body: 'Reviewed and recorded, so there’s always a full history of what we’ve built for you.',
+    },
+    {
+      name: 'In writing',
+      body: 'A statement of work with the scope, price, timeline and what “done” means, signed before we start.',
     },
   ],
 };
@@ -221,6 +317,7 @@ export const contact = {
     { title: 'A fixed price, if it is', body: 'You get a fixed quote for an Automation Check, or for the Sprint straight away if the job is already clear.' },
   ],
   cta: { label: 'Book a free first call', subject: 'First call' },
+  copy: { label: 'Copy address', done: 'Copied' },
   emailBody: 'Business name:\n\nIndustry:\n\nThe job I’d automate first:\n\nRoughly how many people do it:\n\nThe systems involved:\n\nAnything else you’d like help with:\n',
 };
 
