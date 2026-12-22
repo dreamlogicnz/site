@@ -1,32 +1,23 @@
 ---
 import Base from '../layouts/Base.astro';
-import Logo from '../components/Logo.astro';
-import DataDiagram from '../components/DataDiagram.astro';
-import FlowDiagram from '../components/FlowDiagram.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import CopyPaste from '../components/CopyPaste.astro';
+import Jobs from '../components/Jobs.astro';
 import WorkedExamples from '../components/WorkedExamples.astro';
+import DataDiagram from '../components/DataDiagram.astro';
 import CostNow from '../components/CostNow.astro';
+import Papers from '../components/Papers.astro';
+import Questions from '../components/Questions.astro';
 import {
-  site, nav, hero, work, examples, why, cost, options, engage, data, about, contact, footer, mailto,
+  site, hero, work, examples, why, cost, options, engage, papers, questions, data, about, contact, mailto,
 } from '../data/site';
-
-const year = new Date().getFullYear();
 ---
 <Base>
-  <header class="hero">
-    <nav class="wrap topbar" aria-label="Main">
-      <a href="/" class="home" aria-label={`${site.name} home`}><Logo animated size={56} wordRem={2.4} /></a>
-      <ul class="links">
-        {nav.map((item) => <li><a href={item.href}>{item.label}</a></li>)}
-      </ul>
-      <details class="menu" data-menu>
-        <summary>Menu</summary>
-        <ul>
-          {nav.map((item) => <li><a href={item.href}>{item.label}</a></li>)}
-        </ul>
-      </details>
-    </nav>
+  <header class="dark hero">
+    <SiteHeader />
     <div class="wrap hero-grid">
-      <div class="hero-copy">
+      <div>
         <h1>{hero.heading}</h1>
         <p class="lead">{hero.lead}</p>
         <div class="actions">
@@ -34,36 +25,20 @@ const year = new Date().getFullYear();
           <a class="btn btn-ghost" href={hero.secondaryCta.href}>{hero.secondaryCta.label}</a>
         </div>
       </div>
-      <FlowDiagram />
+      <CopyPaste />
     </div>
   </header>
 
   <main id="main">
-    <section id="work" class="work">
+    <section id="work" class="sec">
       <div class="wrap">
         <h2>{work.heading}</h2>
         <p class="intro">{work.intro}</p>
-        <div class="table" role="table" aria-label="Jobs we automate">
-          <div class="row head" role="row">
-            <span role="columnheader">{work.columns.sector}</span>
-            <span role="columnheader">{work.columns.byHand}</span>
-            <span role="columnheader">{work.columns.automated}</span>
-          </div>
-          {work.rows.map((r) => (
-            <div class="row" role="row">
-              <div role="rowheader" class="job">
-                <h3>{r.sector}</h3>
-                {'example' in r && <a class="see" href="#example" data-example={r.example} aria-label={`${work.seeIt}: ${r.sector}`}>{work.seeIt}</a>}
-              </div>
-              <p role="cell" class="by-hand"><span class="mlabel">By hand: </span>{r.byHand}</p>
-              <p role="cell" class="automated"><span class="mlabel">Automated: </span>{r.automated}</p>
-            </div>
-          ))}
-        </div>
+        <Jobs />
       </div>
     </section>
 
-    <section id="example" class="example">
+    <section id="example" class="sec cloud">
       <div class="wrap">
         <h2>{examples.heading}</h2>
         <p class="intro">{examples.intro}</p>
@@ -71,8 +46,8 @@ const year = new Date().getFullYear();
       </div>
     </section>
 
-    <section class="why">
-      <div class="wrap why-grid">
+    <section class="sec why">
+      <div class="wrap split">
         <h2>{why.heading}</h2>
         <div class="why-body">
           {why.paragraphs.map((p) => <p>{p}</p>)}
@@ -81,7 +56,7 @@ const year = new Date().getFullYear();
       </div>
     </section>
 
-    <section id="cost" class="cost-now">
+    <section id="cost" class="sec">
       <div class="wrap">
         <h2>{cost.heading}</h2>
         <p class="intro">{cost.intro}</p>
@@ -89,7 +64,7 @@ const year = new Date().getFullYear();
       </div>
     </section>
 
-    <section class="options">
+    <section class="sec cloud">
       <div class="wrap">
         <h2>{options.heading}</h2>
         <p class="intro">{options.intro}</p>
@@ -114,7 +89,7 @@ const year = new Date().getFullYear();
       </div>
     </section>
 
-    <section id="engage" class="engage">
+    <section id="engage" class="sec">
       <div class="wrap">
         <h2>{engage.heading}</h2>
         <p class="intro">{engage.intro}</p>
@@ -139,22 +114,34 @@ const year = new Date().getFullYear();
       </div>
     </section>
 
-    <section id="data" class="data">
-      <div class="wrap data-grid">
-        <div>
-          <h2>{data.heading}</h2>
-          <p class="intro">{data.intro}</p>
-        </div>
-        <dl class="rows">
-          {data.rows.map((r) => (
-            <div><dt>{r.name}</dt><dd>{r.body}</dd></div>
-          ))}
-        </dl>
+    <section id="paper" class="sec cloud">
+      <div class="wrap">
+        <h2>{papers.heading}</h2>
+        <p class="intro">{papers.intro}</p>
+        <Papers />
       </div>
     </section>
 
-    <section class="about">
-      <div class="wrap about-grid">
+    <section id="questions" class="sec">
+      <div class="wrap split">
+        <h2>{questions.heading}</h2>
+        <Questions />
+      </div>
+    </section>
+
+    <section id="data" class="sec cloud">
+      <div class="wrap split">
+        <h2>{data.heading}</h2>
+        <div class="data-body">
+          <p>{data.intro}</p>
+          <ul class="points">{data.short.map((x) => <li>{x}</li>)}</ul>
+          <p class="all"><a href="/security/">{data.more}</a></p>
+        </div>
+      </div>
+    </section>
+
+    <section id="about" class="sec">
+      <div class="wrap split">
         <h2>{about.heading}</h2>
         <div class="about-body">
           {about.paragraphs.map((p) => <p>{p}</p>)}
@@ -164,10 +151,10 @@ const year = new Date().getFullYear();
       </div>
     </section>
 
-    <section id="contact" class="contact">
+    <section id="contact" class="sec navy contact">
       <div class="wrap">
         <h2>{contact.heading}</h2>
-        <p>{contact.body}</p>
+        <p class="intro">{contact.body}</p>
         <ol class="next-steps">
           {contact.steps.map((st) => (
             <li>
@@ -186,139 +173,23 @@ const year = new Date().getFullYear();
     </section>
   </main>
 
-  <footer class="footer">
-    <div class="wrap footer-row">
-      <Logo size={22} />
-      <p>{footer.tagline}</p>
-      <p><a href="/privacy">Privacy</a> · © {year} {site.name}</p>
-    </div>
-  </footer>
+  <SiteFooter />
 </Base>
-
-<script>
-  // Diagrams marked data-draw play once, the first time they come into view. Until then only their
-  // lines are held back, so nothing to read is ever hidden.
-  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
-    const io = new IntersectionObserver((entries) => {
-      for (const e of entries) {
-        if (!e.isIntersecting) continue;
-        e.target.classList.replace('wait', 'play');
-        io.unobserve(e.target);
-      }
-    }, { rootMargin: '0px 0px -30% 0px' });
-    for (const el of document.querySelectorAll('[data-draw]')) {
-      if (el.getBoundingClientRect().top < window.innerHeight * 0.7 && el.clientHeight) continue;
-      el.classList.add('wait');
-      io.observe(el);
-    }
-  }
-
-  // Phone menu: close it once a link is chosen, on Escape, or on a tap elsewhere.
-  const menu = document.querySelector<HTMLDetailsElement>('[data-menu]');
-  if (menu) {
-    document.addEventListener('click', (e) => {
-      const t = e.target as HTMLElement;
-      if (menu.open && (t.closest('.menu a') || !menu.contains(t))) menu.open = false;
-    });
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && menu.open) { menu.open = false; menu.querySelector('summary')?.focus(); }
-    });
-  }
-
-  // Copy the address, for people whose computer has no mail app set up.
-  const copy = document.querySelector<HTMLButtonElement>('[data-copy]');
-  if (copy && navigator.clipboard) {
-    const label = copy.textContent;
-    const status = document.querySelector('[data-copy-status]')!;
-    copy.hidden = false;
-    copy.addEventListener('click', async () => {
-      try {
-        await navigator.clipboard.writeText(copy.dataset.copy!);
-      } catch {
-        return;
-      }
-      copy.textContent = copy.dataset.copied!;
-      status.textContent = copy.dataset.copied!;
-      setTimeout(() => { copy.textContent = label; status.textContent = ''; }, 2500);
-    });
-  }
-</script>
 
 <style>
   /* Hero */
-  .hero {
-    background: radial-gradient(ellipse at 80% 20%, #2c3f4d 0%, var(--navy) 60%);
-    color: #f3f5f6;
-    padding-bottom: clamp(3rem, 8vw, 6rem);
-  }
-  .topbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem 1rem; padding-block: 1.25rem; }
-  .home { text-decoration: none; }
-  .topbar ul { margin: 0; padding: 0; list-style: none; }
-  .topbar ul a { color: var(--mist); text-decoration: none; }
-  .topbar ul a:hover { color: #fff; }
-  .links { display: flex; gap: clamp(1rem, 2.4vw, 2rem); font-size: 0.95rem; }
-  .menu { display: none; }
-  @media (width < 58rem) {
-    .topbar { position: relative; z-index: 2; column-gap: 0.5rem; }
-    .links { display: none; }
-    .menu { display: block; }
-    .menu summary { display: flex; align-items: center; min-height: 2.75rem; padding-inline: 0.5rem; margin-right: -0.5rem; color: var(--mist); cursor: pointer; list-style: none; }
-    .menu summary::-webkit-details-marker { display: none; }
-    .menu summary::after { content: ''; width: 0.45rem; height: 0.45rem; margin: -0.2rem 0 0 0.6rem; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
-    .menu[open] summary::after { margin-top: 0.25rem; transform: rotate(225deg); }
-    .menu ul { position: absolute; inset: calc(100% - 0.5rem) 0 auto; padding: 0.5rem 1.25rem; background: var(--navy-2); border: 1px solid var(--steel); border-radius: 0.5rem; }
-    .menu li + li { border-top: 1px solid rgba(255,255,255,0.1); }
-    .menu ul a { display: flex; align-items: center; min-height: 3rem; color: #fff; }
-  }
-
-  .hero-grid { display: grid; align-items: center; gap: 3rem; padding-top: clamp(2.5rem, 7vw, 5.5rem); }
-  @media (width >= 60rem) { .hero-grid { grid-template-columns: 1.15fr 0.85fr; gap: 4rem; } }
-  .hero h1 { font-size: var(--step-4); font-weight: 300; letter-spacing: -0.035em; line-height: 1.02; max-width: 7.9em; }
+  .hero { padding-bottom: clamp(3rem, 7vw, 5.5rem); }
+  .hero-grid { display: grid; align-items: center; gap: 3rem; padding-top: clamp(2.5rem, 6vw, 4.5rem); }
+  @media (width >= 60rem) { .hero-grid { grid-template-columns: 1fr 1fr; gap: 4rem; } }
+  h1 { font-size: var(--step-4); font-weight: 300; letter-spacing: -0.035em; line-height: 1.02; max-width: 7.9em; }
   .lead { margin-top: 1.5rem; max-width: 34rem; font-size: var(--step-1); font-weight: 300; line-height: 1.5; color: var(--mist); }
-  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1rem; margin-top: 2.25rem; }
-
-  /* Shared section rhythm */
-  main section { padding-block: clamp(3rem, 9vw, 7rem); }
-  main h2 { font-size: var(--step-3); font-weight: 600; max-width: 14.5em; }
-  .intro { margin-top: 1rem; max-width: 40rem; font-size: var(--step-1); font-weight: 300; color: var(--ink-2); }
 
   /* AI and data: the dark middle of the page */
   .why { background: radial-gradient(ellipse at 15% 85%, #2c3f4d 0%, var(--navy) 60%); color: var(--mist); }
   .why h2 { color: #fff; }
-  .why-grid { display: grid; gap: 2rem; }
-  @media (width >= 60rem) { .why-grid { grid-template-columns: 20rem 1fr; gap: 4rem; } }
-  .why-body { display: grid; gap: 1.25rem; max-width: 40rem; font-size: var(--step-1); font-weight: 300; line-height: 1.55; }
-
-  /* What we automate */
-  .table { margin-top: clamp(2rem, 5vw, 3rem); border-top: 1px solid var(--line); }
-  .row { display: grid; gap: 0.4rem 2.5rem; padding-block: 1.5rem; border-bottom: 1px solid var(--line); }
-  .row h3 { font-size: var(--step-1); font-weight: 600; }
-  .row.head { display: none; }
-  .job { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
-  .see { flex: none; margin-block: -0.35rem; padding-block: 0.35rem; font-size: 0.95rem; color: var(--orange-ink); text-underline-offset: 4px; }
-  .see:hover { color: var(--ink); }
-  .by-hand { color: var(--ink-2); }
-  .automated { color: var(--ink); }
-  .mlabel { font-weight: 500; }
-  .by-hand .mlabel { color: var(--ink-2); }
-  .automated .mlabel { color: var(--orange-ink); }
-  .automated { border-left: 3px solid var(--orange); padding-left: 0.9rem; }
-  @media (width >= 52rem) {
-    .row { grid-template-columns: 12rem 1fr 1fr; align-items: baseline; }
-    .row.head { display: grid; padding-block: 0.9rem; font-size: 0.9rem; font-weight: 500; color: var(--ink-2); }
-    .row.head span:last-child { color: var(--orange-ink); }
-    .mlabel { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-    .automated { padding-left: 1.25rem; }
-    .job { display: block; }
-    .see { display: inline-block; }
-  }
-
-  /* Worked examples (the rest is in components/WorkedExamples.astro) */
-  .example { background: var(--cloud); }
-
+  .why-body, .about-body, .data-body { display: grid; gap: 1.25rem; max-width: 40rem; font-size: var(--step-1); font-weight: 300; line-height: 1.55; }
 
   /* What else could you do */
-  .options { background: var(--cloud); }
   .others { display: grid; gap: 1.5rem; margin: 2.5rem 0 0; padding: 0; list-style: none; }
   .others li { padding-top: 1.1rem; border-top: 1px solid var(--slate); }
   .others h3 { font-size: var(--step-1); font-weight: 600; line-height: 1.25; }
@@ -365,45 +236,23 @@ const year = new Date().getFullYear();
   .aside { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.25rem 3rem; margin-top: 2.5rem; padding-top: 1.75rem; border-top: 1px solid var(--line); }
   .aside p { max-width: 36rem; color: var(--ink-2); }
 
-  /* Two-column sections */
-  .data-grid, .about-grid { display: grid; gap: 2.25rem; }
-  @media (width >= 60rem) {
-    .data-grid, .about-grid { grid-template-columns: 20rem 1fr; gap: 4rem; }
-    /* The heading stays in view beside a long section */
-    .why-grid > h2, .data-grid > div, .about-grid > h2 { position: sticky; top: 3rem; align-self: start; }
-  }
-  dl { margin: 0; }
-  dt { font-weight: 600; line-height: 1.35; }
-  dd { margin: 0; color: var(--ink-2); text-wrap: pretty; }
-
   /* Data and security */
-  .data { background: var(--cloud); }
-  .rows { border-top: 1px solid var(--line); }
-  .rows div { display: grid; gap: 0.15rem 2rem; padding-block: 0.9rem; border-bottom: 1px solid var(--line); }
-  @media (width >= 40rem) { .rows div { grid-template-columns: 13rem 1fr; align-items: baseline; } }
+  .data-body .points { margin: 0; font-weight: 400; }
+  .all { font-weight: 400; }
+  .all a { display: inline-block; padding-block: 0.35rem; color: var(--orange-ink); text-underline-offset: 4px; }
+  .all a:hover { color: var(--ink); }
 
-  .about-body { display: grid; gap: 1.25rem; max-width: 40rem; font-size: var(--step-1); font-weight: 300; line-height: 1.55; }
   .statement { margin-block: 1rem; font-size: var(--step-3); font-weight: 300; line-height: 1.12; letter-spacing: -0.03em; text-wrap: balance; }
 
   /* Contact */
-  .contact { background: var(--navy); color: #f3f5f6; }
-  .contact h2 { color: #fff; }
   .next-steps { margin: 2.5rem 0 0; padding: 0; list-style: none; counter-reset: step; display: grid; gap: 1.5rem; max-width: 60rem; }
   @media (width >= 48rem) { .next-steps { grid-template-columns: repeat(3, 1fr); gap: 2rem; } }
   .next-steps li { counter-increment: step; border-top: 1px solid rgba(255,255,255,0.18); padding-top: 1rem; }
   .next-steps h3::before { content: counter(step); margin-right: 0.6rem; color: var(--orange); }
   .next-steps h3 { color: #fff; font-size: var(--step-1); font-weight: 600; line-height: 1.3; }
-  .contact .next-steps p { margin-top: 0.4rem; font-size: var(--step-0); }
-  .contact p { margin-top: 1.25rem; max-width: 36rem; font-size: var(--step-1); font-weight: 300; color: var(--mist); }
-  .email { color: var(--mist); text-underline-offset: 4px; }
+  .next-steps p { margin-top: 0.4rem; font-weight: 300; }
+  .email { color: var(--mist); font-size: var(--step-1); font-weight: 300; text-underline-offset: 4px; }
   .email:hover { color: #fff; }
   .copy { min-height: 2.75rem; padding: 0.4rem 0.9rem; border: 1px solid var(--steel); border-radius: 0.4rem; background: none; color: var(--mist); font: 400 0.95rem/1.2 var(--font); cursor: pointer; }
   .copy:hover { border-color: var(--slate); color: #fff; }
-
-  /* Footer */
-  .footer { background: var(--navy); color: var(--slate); border-top: 1px solid var(--navy-2); font-size: 0.9rem; }
-  .footer-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 2rem; padding-block: 1.75rem; }
-  .footer-row :global(.logo) { color: var(--mist); }
-  @media (width >= 62rem) { .footer-row p:last-child { margin-left: auto; } }
-  .footer-row a { color: var(--mist); }
 </style>

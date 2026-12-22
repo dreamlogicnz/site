@@ -1,0 +1,43 @@
+---
+// The six jobs on the home page. Each links to its own page.
+import JobDrawing from './JobDrawing.astro';
+import { work } from '../data/site';
+import { jobs } from '../data/jobs';
+---
+<ul class="jobs">
+  {jobs.map((j) => (
+    <li data-replay>
+      <div class="pic"><JobDrawing kind={j.drawing} /></div>
+      <div class="say">
+        <h3><a href={`/jobs/${j.slug}/`}>{j.name}</a></h3>
+        <p class="hand"><span class="sr-only">{work.byHand}: </span>{j.byHand}</p>
+        <p class="auto"><span class="sr-only">{work.automated}: </span>{j.automated}</p>
+        <span class="more" aria-hidden="true">{work.more}</span>
+      </div>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .jobs { display: grid; margin: clamp(2rem, 5vw, 3.25rem) 0 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+  li { position: relative; display: grid; grid-template-columns: 5.25rem 1fr; gap: 1.1rem; padding-block: 1.35rem; border-bottom: 1px solid var(--line); }
+  .pic { padding-top: 0.2rem; }
+  h3 { display: flex; align-items: center; justify-content: space-between; gap: 1rem; font-size: var(--step-1); font-weight: 600; line-height: 1.25; }
+  h3 a { text-decoration: none; }
+  /* The whole panel is the link. On a phone, a small arrowhead says so. */
+  h3 a::after { content: ''; position: absolute; inset: 0; }
+  h3::after { content: ''; flex: none; width: 0.55rem; height: 0.55rem; margin-right: 0.2rem; border: solid var(--orange-ink); border-width: 2px 2px 0 0; rotate: 45deg; }
+  .hand { margin-top: 0.45rem; color: var(--ink-2); }
+  .auto { margin-top: 0.6rem; padding-left: 0.9rem; border-left: 3px solid var(--orange); }
+  .more { display: none; color: var(--orange-ink); text-decoration: underline; text-underline-offset: 4px; }
+  li:hover .more { color: var(--ink); }
+  @media (width >= 44rem) {
+    .jobs { grid-template-columns: 1fr 1fr; column-gap: 3rem; }
+    li { grid-template-columns: 1fr; grid-template-rows: auto 1fr; gap: 1.4rem; padding-block: 2rem 1.75rem; }
+    .pic { width: 11.5rem; padding-top: 0; }
+    .say { display: flex; flex-direction: column; align-items: flex-start; }
+    .more { display: inline-block; margin-top: auto; padding-top: 0.9rem; }
+    h3::after { display: none; }
+  }
+  @media (width >= 68rem) { .jobs { grid-template-columns: repeat(3, 1fr); column-gap: 3.5rem; } }
+</style>

@@ -1,0 +1,95 @@
+---
+// "What you get in writing": the findings, the data map and the monthly report, as they'd look on a desk.
+// All made up, and labelled as samples. Words and numbers come from `papers` in src/data/site.ts.
+import DataMap from './DataMap.astro';
+import { papers } from '../data/site';
+const { findings: f, map: m, report: r } = papers;
+const most = Math.max(...f.steps.map((s) => s.minutes));
+---
+<div class="strip" tabindex="0" role="region" aria-label={papers.scroll}>
+  <figure>
+    <figcaption><h3>{f.when}</h3><p>{f.what}</p></figcaption>
+    <div class="paper sheet">
+      <span class="tag">{papers.sample}</span>
+      <p class="t">{f.title}</p>
+      <p class="sub">{f.who}</p>
+      <p class="lab">{f.minutes}</p>
+      <ul class="mins">
+        {f.steps.map((s) => (
+          <li class:list={{ stay: !s.goes }}><span>{s.label}</span><i style={`--w:${(s.minutes / most) * 100}%`}></i><b>{s.minutes}</b></li>
+        ))}
+      </ul>
+      <p class="sub">{f.key}</p>
+      <dl>
+        {f.figures.map((x) => <div><dt>{x.label}</dt><dd>{x.value}</dd></div>)}
+      </dl>
+      <p class="verdict">{f.verdict}</p>
+    </div>
+  </figure>
+  <figure>
+    <figcaption><h3>{m.when}</h3><p>{m.what}</p></figcaption>
+    <div class="paper plan"><span class="tag">{papers.sample}</span><DataMap /></div>
+  </figure>
+  <figure>
+    <figcaption><h3>{r.when}</h3><p>{r.what}</p></figcaption>
+    <div class="paper mail">
+      <span class="tag">{papers.sample}</span>
+      <div class="head">
+        <p class="t">{r.subject}</p>
+        <p class="sub">{r.from} to {r.to}</p>
+      </div>
+      <dl class="parts">
+        {r.parts.map((x) => <div><dt>{x.label}</dt><dd>{x.body}</dd></div>)}
+      </dl>
+    </div>
+  </figure>
+</div>
+
+<style>
+  /* On a phone the three sit side by side and slide. */
+  .strip { display: flex; gap: 1rem; margin: clamp(2rem, 5vw, 3rem) calc(-1 * var(--gutter)) 0; padding: 0.25rem var(--gutter) 1.5rem; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter); }
+  figure { flex: 0 0 min(21.5rem, 86vw); display: flex; flex-direction: column; margin: 0; scroll-snap-align: start; }
+  figcaption { min-height: 6rem; }
+  h3 { font-size: var(--step-1); font-weight: 600; }
+  figcaption p { margin-top: 0.4rem; color: var(--ink-2); text-wrap: balance; }
+  @media (width >= 68rem) {
+    .strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.5rem; margin-inline: 0; padding: 0; overflow: visible; }
+    figcaption { min-height: 5rem; }
+  }
+
+  .paper { position: relative; flex: 1; padding: 1.4rem 1.3rem 1.3rem; background: #fff; font-size: 0.9rem; line-height: 1.45; }
+  .tag { position: absolute; top: 0; right: 1.2rem; padding: 0.15rem 0.6rem 0.2rem; background: var(--cloud); color: var(--ink-2); font-size: 0.8rem; }
+  .t { margin-top: 0.6rem; font-size: 1.1rem; font-weight: 600; line-height: 1.3; text-wrap: balance; }
+  .sub, .lab { color: var(--ink-2); }
+  .sub { margin-top: 0.25rem; }
+
+  /* Findings: a couple of pages */
+  .sheet { box-shadow: 0 0 0 1px var(--line), 5px 5px 0 0 #fff, 5px 5px 0 1px var(--mist); }
+  .lab { margin-top: 1rem; font-weight: 500; }
+  .mins { display: grid; gap: 0.35rem; margin: 0.5rem 0 0; padding: 0; list-style: none; }
+  .mins li { display: grid; grid-template-columns: 10.5rem 1fr 1.3rem; align-items: center; gap: 0.5rem; }
+  .mins i { width: var(--w); height: 0.7rem; background: var(--orange); }
+  .mins .stay i { background: var(--slate); }
+  .mins b { font-weight: 500; text-align: right; font-variant-numeric: tabular-nums; }
+  .mins + .sub { margin-top: 0.6rem; font-size: 0.85rem; }
+  dl { margin: 1rem 0 0; }
+  .sheet dl div { display: flex; justify-content: space-between; gap: 1rem; padding-block: 0.4rem; border-top: 1px solid var(--line); }
+  .sheet dt { color: var(--ink-2); }
+  .sheet dd { margin: 0; font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+  .verdict { margin-top: 0.75rem; padding: 0.15rem 0 0.15rem 0.75rem; border-left: 3px solid var(--orange); font-weight: 500; }
+
+  /* Data map: one drawing, with a drawing's border */
+  .plan { box-shadow: 0 0 0 1px var(--slate), inset 0 0 0 0.45rem #fff, inset 0 0 0 calc(0.45rem + 1px) var(--line); }
+  .plan .tag { top: 0.45rem; right: 0.9rem; background: #fff; }
+
+  /* Report: an email */
+  .mail { padding: 0; border-radius: 0.5rem; overflow: hidden; box-shadow: 0 0 0 1px var(--slate); }
+  .mail .tag { background: var(--navy-2); color: var(--mist); }
+  .head { padding: 1.4rem 1.3rem 1rem; background: var(--navy); color: #fff; }
+  .head .sub { color: var(--mist); }
+  .parts { margin: 0; padding: 0.4rem 1.3rem 1rem; }
+  .parts div { padding-block: 0.7rem; }
+  .parts div + div { border-top: 1px solid var(--line); }
+  .parts dt { font-weight: 600; }
+  .parts dd { margin: 0.1rem 0 0; color: var(--ink-2); text-wrap: pretty; }
+</style>

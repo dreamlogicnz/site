@@ -2,14 +2,19 @@
 // "What's it costing you now?": three sliders, the yearly hours and dollars, and a straight verdict.
 // Everything is worked out in the visitor's browser. Words, ranges and verdicts come from `cost` in
 // src/data/site.ts. Without JavaScript the starting example shows, with no sliders.
-import { cost, contact, mailto } from '../data/site';
+import Logo from './Logo.astro';
+import { cost, contact, engage, options, site, mailto } from '../data/site';
 
 const [people, hours, rate] = cost.inputs.map((i) => i.value);
 const yearHours = people * hours * cost.weeks;
 const yearCost = yearHours * rate;
 const verdict = cost.verdicts.find((v) => v.under === null || yearCost < v.under)!;
 const nz = (n: number) => n.toLocaleString('en-NZ');
-const config = { weeks: cost.weeks, verdicts: cost.verdicts, mail: mailto(contact.cta.subject), body: contact.emailBody };
+const { paysNever, paysSome, paysAll, paysAfter } = cost.sheet;
+const config = {
+  weeks: cost.weeks, verdicts: cost.verdicts, build: cost.build, run: cost.run, pays: { paysNever, paysSome, paysAll, paysAfter },
+  mail: mailto(contact.cta.subject), body: contact.emailBody,
+};
 ---
 <div class="cost" data-cost={JSON.stringify(config)}>
   <div class="sliders">
@@ -27,16 +32,43 @@ const config = { weeks: cost.weeks, verdicts: cost.verdicts, mail: mailto(contac
       <p class="fig"><strong data-money>${nz(yearCost)}</strong> <span>{cost.moneyLabel}</span></p>
       <div class="hold"><p class="verdict"><strong data-title>{verdict.title}</strong> <span data-body>{verdict.body}</span></p></div>
     </div>
-    <a class="btn btn-primary" data-cta href={mailto(contact.cta.subject, contact.emailBody)}>{verdict.cta}</a>
+    <div class="acts">
+      <a class="btn btn-primary" data-cta href={mailto(contact.cta.subject, contact.emailBody)}>{verdict.cta}</a>
+      <button type="button" class="print" data-print hidden>{cost.print}</button>
+    </div>
   </div>
 </div>
 <p class="note">{cost.note}</p>
 <noscript><style is:inline>.cost .sliders input { display: none !important; }</style></noscript>
 
+<template data-case>
+  <article class="case">
+    <header><Logo size={34} wordRem={1.5} /><p>{site.url.replace('https://', '')}<br /><span data-c="date"></span></p></header>
+    <h1>{cost.sheet.heading}</h1>
+    <p class="job"><span>{cost.sheet.job}</span></p>
+    <h2>{cost.sheet.now}</h2>
+    <dl>
+      {cost.inputs.map((i) => <div><dt>{i.label}</dt><dd data-c={i.id}></dd></div>)}
+      <div class="sum"><dt data-c="hoursYear"></dt><dd data-c="money"></dd></div>
+    </dl>
+    <h2>{cost.sheet.price}</h2>
+    <dl>
+      {engage.steps.map((s) => <div><dt>{s.name}, {s.duration.toLowerCase()}. {s.note.split('. ')[0].replace(/\.$/, '')}.</dt><dd>{s.price}</dd></div>)}
+    </dl>
+    <p>{cost.sheet.extra}</p>
+    <h2>{cost.sheet.pays}</h2>
+    <p data-c="pays"></p>
+    <h2>{cost.sheet.others}</h2>
+    <ul>{options.items.map((o) => <li><strong>{o.title}.</strong> {o.body}</li>)}</ul>
+    <h2>{cost.sheet.next}</h2>
+    <p>{cost.sheet.nextBody} {site.email}</p>
+  </article>
+</template>
+
 <script>
   const root = document.querySelector<HTMLElement>('[data-cost]');
   if (root) {
-    const { weeks, verdicts, mail, body } = JSON.parse(root.dataset.cost!);
+    const { weeks, verdicts, build, run, pays, mail, body } = JSON.parse(root.dataset.cost!);
     const inputs = Array.from(root.querySelectorAll<HTMLInputElement>('input'));
     const put = (name: string, text: string) => {
       const el = root.querySelector(`[data-${name}]`)!;
@@ -67,6 +99,28 @@ const config = { weeks: cost.weeks, verdicts: cost.verdicts, mail: mailto(contac
     };
     for (const input of inputs) input.addEventListener('input', update);
     update();
+
+    // A page to take to whoever decides: the numbers, the price, and what it would have to save.
+    const button = root.querySelector<HTMLButtonElement>('[data-print]')!;
+    button.hidden = false;
+    button.addEventListener('click', () => {
+      const [people, hours, rate] = inputs.map((i) => +i.value);
+      const yearCost = people * hours * weeks * rate, fee = run * 12;
+      const share = (n: number) => `${Math.round((n / yearCost) * 100)}%`;
+      const [low, high] = build.map((b: number) => b + fee);
+      const line = low > yearCost ? pays.paysNever : `${high > yearCost ? pays.paysSome : pays.paysAll} ${pays.paysAfter}`;
+      const page = (document.querySelector<HTMLTemplateElement>('[data-case]')!.content.cloneNode(true) as DocumentFragment).firstElementChild as HTMLElement;
+      const words: Record<string, string> = {
+        date: new Date().toLocaleDateString('en-NZ', { day: 'numeric', month: 'long', year: 'numeric' }),
+        people: String(people), hours: String(hours), rate: `$${rate}`,
+        hoursYear: `${nz(people * hours * weeks)} hours a year`, money: `$${nz(yearCost)} a year`,
+        pays: line.replace('{lo}', share(low)).replace('{hi}', share(high)).replace('{after}', share(fee)),
+      };
+      for (const el of page.querySelectorAll<HTMLElement>('[data-c]')) el.textContent = words[el.dataset.c!];
+      document.body.append(page);
+      window.addEventListener('afterprint', () => page.remove(), { once: true });
+      window.print();
+    });
   }
 </script>
 
@@ -95,5 +149,31 @@ const config = { weeks: cost.weeks, verdicts: cost.verdicts, mail: mailto(contac
   @media (60rem <= width < 64rem) { .hold { min-height: 7.2rem; } }
   .verdict { padding-left: 0.9rem; border-left: 3px solid var(--orange); }
   .verdict strong { display: block; font-size: var(--step-1); font-weight: 600; }
+  .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.4rem; }
+  .print { min-height: 2.75rem; padding: 0; border: 0; background: none; color: var(--ink); font: 400 1rem/1.2 var(--font); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+  .print[hidden] { display: none; }
+  .print:hover { color: var(--orange-ink); }
   .note { margin-top: 1.5rem; max-width: 44rem; font-size: 0.95rem; color: var(--ink-2); }
+</style>
+
+<style is:global>
+  /* The printed page. On screen it never shows; on paper it's the only thing that does. */
+  .case { display: none; }
+  @media print {
+    body:has(> .case) > *:not(.case) { display: none !important; }
+    .case { display: block; color: #000; font-size: 10.5pt; line-height: 1.45; }
+    .case header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 10pt; border-bottom: 1.5pt solid var(--navy); }
+    .case header p { text-align: right; font-size: 9.5pt; }
+    .case .logo { color: var(--navy); }
+    .case h1 { margin-top: 16pt; font-size: 24pt; font-weight: 300; }
+    .case .job { display: flex; margin-top: 12pt; }
+    .case .job::after { content: ''; flex: 1; margin-left: 6pt; border-bottom: 0.75pt solid #000; }
+    .case h2 { margin: 15pt 0 4pt; font-size: 12.5pt; font-weight: 600; letter-spacing: 0; }
+    .case dl { margin: 0; }
+    .case dl div { display: flex; justify-content: space-between; gap: 24pt; padding-block: 3pt; border-top: 0.5pt solid #999; }
+    .case dd { margin: 0; font-weight: 600; white-space: nowrap; }
+    .case .sum { font-weight: 600; border-top-width: 1.5pt; }
+    .case ul { margin: 0; padding: 0; list-style: none; }
+    .case li { margin-bottom: 4pt; }
+  }
 </style>
