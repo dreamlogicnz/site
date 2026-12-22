@@ -1,6 +1,7 @@
 ---
-// animated: the mark cycles through four versions (knot, cogs, loop, workflow). Without JavaScript,
-// or with reduced motion on, it stays as the knot.
+// animated: the mark goes once through four versions (knot, cogs, loop, workflow), then rests on the
+// knot. Pointing at it, or tabbing to it, plays it again. Without JavaScript, or with reduced motion on,
+// it stays as the knot.
 // size: the mark in px. wordRem: the wordmark's font size in rem. The mark and gap are set in em,
 // so the whole logo shrinks together on narrow screens.
 interface Props { size?: number; wordRem?: number; animated?: boolean }
@@ -68,14 +69,14 @@ const inset = 'translate(60 60) scale(0.9) translate(-60 -60)';
 </span>
 
 <style>
-  .logo { display: inline-flex; align-items: center; gap: 0.46em; color: inherit; font-size: min(var(--logo-word), 9.5vw); }
+  .logo { display: inline-flex; align-items: center; gap: 0.46em; color: inherit; font-size: min(var(--logo-word), 12vw - 10px); }
   .logo svg { width: var(--logo-mark); height: var(--logo-mark); flex: none; }
   .word { font-size: 1em; font-weight: 300; letter-spacing: -0.02em; line-height: 1; }
   .word b { font-weight: 600; }
 </style>
 
 <script>
-  // Cycles the mark: knot (3s), cogs turning (5.5s), loop drawn (5s), workflow built (6.5s), then round again.
+  // One pass of the mark: knot (3s), cogs turning (5.5s), loop drawn (5s), workflow built (6.5s), back to the knot.
   // Everything is worked out from the time alone, so it never drifts.
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const svgs = reduce ? [] : Array.from(document.querySelectorAll<SVGSVGElement>('svg[data-logo-anim]'));
@@ -95,6 +96,8 @@ const inset = 'translate(60 60) scale(0.9) translate(-60 -60)';
   const cogTurn = (u: number) => 40 * (u <= 0 ? 0 : u < 0.6 ? (0.5 * u * u) / 0.6 : u - 0.3);
   const BARS = [[47, 48], [72, 47], [73, 72], [48, 73]];
   const TOTAL = 20;
+  const REST = 0.75; // the knot has settled: the same picture as the still logo
+  const DELAY = 3500; // let the diagram beside the headline finish first
 
   for (const svg of svgs) {
     const q = (name: string) => svg.querySelector(`[data-${name}]`) as SVGElement;
@@ -139,12 +142,23 @@ const inset = 'translate(60 60) scale(0.9) translate(-60 -60)';
       about(el.steps, 60, 60, t < 3 ? 1 - ei(seg(t, 0, 0.45)) : 1);
     };
 
-    // Start just after the knot has settled, so the first frame matches the still logo.
-    const start = performance.now() - 750;
-    const frame = (now: number) => {
-      render(((now - start) / 1000) % TOTAL);
+    let playing = false;
+    const play = () => {
+      if (playing) return;
+      playing = true;
+      const start = performance.now();
+      const frame = (now: number) => {
+        const t = (now - start) / 1000;
+        playing = t < TOTAL;
+        render(playing ? (REST + t) % TOTAL : REST);
+        if (playing) requestAnimationFrame(frame);
+      };
       requestAnimationFrame(frame);
     };
-    requestAnimationFrame(frame);
+    render(REST);
+    setTimeout(play, DELAY);
+    const home = svg.closest('a');
+    home?.addEventListener('pointerenter', play);
+    home?.addEventListener('focus', play);
   }
 </script>

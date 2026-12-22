@@ -1,9 +1,12 @@
 ---
 import '../styles/global.css';
-import { site, engage, banner } from '../data/site';
+import { site, hero, engage, banner } from '../data/site';
 
 interface Props { title?: string; description?: string }
 const { title = site.title, description = site.description } = Astro.props;
+// Link previews already show the site's name, so the home page leads with the headline.
+const shareTitle = title === site.title ? hero.heading : title;
+const shareImage = new URL('/link-preview.jpg', site.url);
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -23,7 +26,7 @@ const jsonLd = {
       priceSpecification: {
         '@type': 'PriceSpecification',
         priceCurrency: 'NZD',
-        description: `${s.price} excluding GST`,
+        description: s.price,
       },
     })),
   },
@@ -39,13 +42,21 @@ const jsonLd = {
     {!site.indexable && <meta name="robots" content="noindex, nofollow" />}
     <meta name="theme-color" content="#16212A" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="preload" href="/fonts/outfit-300.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/outfit-600.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="canonical" href={new URL(Astro.url.pathname, site.url)} />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content={title} />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:locale" content="en_NZ" />
+    <meta property="og:title" content={shareTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={new URL(Astro.url.pathname, site.url)} />
+    <meta property="og:image" content={shareImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={`${site.name}. ${hero.heading}`} />
+    <meta name="twitter:card" content="summary_large_image" />
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
   </head>
   <body>
