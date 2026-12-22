@@ -1,6 +1,6 @@
 // Post-build sanity check. Run after `npm run build`: `npm run check`.
 // Fails (exit 1) if the built site is missing pages or files, has broken in-page links,
-// has worked examples whose numbers don't add up,
+// has worked examples whose numbers don't add up, has call buttons that lead nowhere,
 // or still blocks search engines when site.indexable is true.
 import { readFileSync, existsSync } from 'node:fs';
 
@@ -34,6 +34,9 @@ for (const r of work.rows) {
 }
 // The calculator fills its numbers into this line of the enquiry email.
 if (!contact.emailBody.includes('Roughly how many people do it:')) errors.push('contact.emailBody has lost the line the calculator fills in');
+
+// The call buttons go to /book, which has to lead to a booking page.
+if (home.includes('href="/book"') && !/^\/book\s+https:\/\/\S+\s+302$/m.test(read('dist/_redirects'))) errors.push('/book has no booking page to go to yet (public/_redirects)');
 
 const indexable = /indexable:\s*true/.test(data);
 const noindex = home.includes('noindex');

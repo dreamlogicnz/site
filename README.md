@@ -14,6 +14,7 @@ The DreamLogic website. Astro static site, deployed on Cloudflare Workers (stati
 | Logo | `src/components/Logo.astro`, `public/favicon.svg` |
 | Brand colours, type scale, buttons | `src/styles/global.css` |
 | Picture shown when the link is shared | `public/link-preview.jpg`, 1200 × 630 (shows the hero headline, so remake it if that changes) |
+| Where "Book a free first call" leads | `public/_redirects` (the buttons all go to `/book`) |
 | Security headers | `public/_headers` |
 | Search-engine visibility | `site.indexable` in `src/data/site.ts` (false = staging) |
 

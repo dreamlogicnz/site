@@ -1,0 +1,4 @@
+# Every "Book a free first call" button goes to /book. The next line decides where that leads:
+# put the booking page's address in place of /#contact.
+/book  /#contact  302
+/book/ /book 301

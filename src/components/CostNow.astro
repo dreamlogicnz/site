@@ -9,7 +9,7 @@ const yearHours = people * hours * cost.weeks;
 const yearCost = yearHours * rate;
 const verdict = cost.verdicts.find((v) => v.under === null || yearCost < v.under)!;
 const nz = (n: number) => n.toLocaleString('en-NZ');
-const config = { weeks: cost.weeks, verdicts: cost.verdicts, mail: mailto(contact.cta.subject), body: contact.emailBody };
+const config = { weeks: cost.weeks, verdicts: cost.verdicts, mail: mailto(contact.emailSubject), body: contact.emailBody };
 ---
 <div class="cost" data-cost={JSON.stringify(config)}>
   <div class="sliders">
@@ -27,7 +27,7 @@ const config = { weeks: cost.weeks, verdicts: cost.verdicts, mail: mailto(contac
       <p class="fig"><strong data-money>${nz(yearCost)}</strong> <span>{cost.moneyLabel}</span></p>
       <div class="hold"><p class="verdict"><strong data-title>{verdict.title}</strong> <span data-body>{verdict.body}</span></p></div>
     </div>
-    <a class="btn btn-primary" data-cta href={mailto(contact.cta.subject, contact.emailBody)}>{verdict.cta}</a>
+    <a class="btn btn-primary" data-cta href={mailto(contact.emailSubject, contact.emailBody)}>{verdict.cta}</a>
   </div>
 </div>
 <p class="note">{cost.note}</p>
