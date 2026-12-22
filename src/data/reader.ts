@@ -18,3 +18,21 @@ export const reader = {
     },
   ],
 };
+
+// A message in short pieces, so the reader can point at the bit that told it something. Put back together they
+// make the whole message again, spaces and all.
+export function pieces(message: string): string[] {
+  const out: string[] = [];
+  for (const sentence of message.match(/[^.?!\n]+[.?!]*\s*|[.?!\s]+/g) ?? []) {
+    let rest = sentence;
+    // A long one with no full stops gets cut at a comma or a joining word.
+    while (rest.length > 70) {
+      const cut = /^.{18,}?(?:, | (?=(?:and|but|also|because|so|then) ))/s.exec(rest);
+      if (!cut || rest.length - cut[0].length < 12) break;
+      out.push(cut[0]);
+      rest = rest.slice(cut[0].length);
+    }
+    out.push(rest);
+  }
+  return out.reduce<string[]>((all, p) => { if (all.length && !/[a-z0-9]/i.test(p)) all[all.length - 1] += p; else all.push(p); return all; }, []);
+}
