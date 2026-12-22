@@ -1,5 +1,7 @@
 // Small things every page shares.
 
+window.addEventListener('load', () => setTimeout(() => document.documentElement.classList.add('settled'), 200));
+
 // Drawings marked data-draw play once, the first time they come into view. Until then only their lines
 // are held back, so nothing to read is ever hidden.
 if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {

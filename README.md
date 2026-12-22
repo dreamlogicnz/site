@@ -1,6 +1,7 @@
 # dreamlogic.co.nz
 
-The DreamLogic website. Astro static site, deployed on Cloudflare Workers (static assets).
+The DreamLogic website. Astro static site, deployed on Cloudflare Workers. Everything is a plain file apart from
+`/api/read`, which reads one message for the "This one's real" section.
 
 ## Where things live
 
@@ -12,9 +13,13 @@ The DreamLogic website. Astro static site, deployed on Cloudflare Workers (stati
 | Job pages, IT page | `src/pages/jobs/[slug].astro`, `src/pages/security.astro` |
 | Header, slim header, footer | `src/components/SiteHeader.astro`, `src/components/SiteFooter.astro` |
 | Copy-and-paste demo in the opening | `src/components/CopyPaste.astro` (words and invoices come from `demo` in `site.ts`) |
+| "One job, start to finish", the scene you scroll through | `src/components/Film.astro` (words come from `film` in `site.ts`), `src/scripts/film.ts` (where every invoice is at any point) |
+| The 3D paper itself, and what's printed on it | `src/scripts/paper.ts` (WebGL2, no library; used by the opening and the scene) |
+| Still pictures for people with motion or 3D turned off | `public/film/`, made by `scripts/film-stills.py` (run it again if the scene changes how it looks) |
+| "This one's real", the message reader | `src/data/reader.ts` (words, samples, limits and an on/off switch), `src/components/Reader.astro`, `src/worker.ts` (the part that does the reading) |
 | Drawings of the six jobs | `src/components/JobDrawing.astro` |
 | Sample findings, data map and monthly report | `src/components/Papers.astro`, `src/components/DataMap.astro` (from `papers` in `site.ts`) |
-| "One job, start to finish" examples | `src/components/WorkedExamples.astro` (words and numbers come from `examples` in `site.ts`; each has to add up) |
+| "Now deal with the three" examples | `src/components/WorkedExamples.astro` (words and numbers come from `examples` in `site.ts`; each has to add up) |
 | "What's it costing you now?" calculator | `src/components/CostNow.astro` (ranges and verdicts come from `cost` in `site.ts`) |
 | Logo | `src/components/Logo.astro`, `public/favicon.svg` |
 | Brand colours, type scale, buttons | `src/styles/global.css` |
@@ -30,6 +35,16 @@ npm run dev      # local dev server at http://localhost:4321
 npm run build    # builds to ./dist
 npm run check    # post-build sanity checks (pages, files, links, made-up numbers agree, noindex)
 ```
+
+## The message reader
+
+A visitor's message goes to `/api/read`, a small AI model on our hosting reads it, and the answer goes straight back.
+Nothing is saved or logged, so don't add logging to `src/worker.ts`: the privacy page says there isn't any.
+
+- **Turn it off:** set `on: false` in `src/data/reader.ts`. The section goes and nothing gets read.
+- **Limits:** six reads a minute for each visitor (`wrangler.jsonc`), and 300 a day (`A_DAY` in `src/worker.ts`), which is well inside the hosting's free daily allowance. When it runs out, the page says so.
+- **Our rule, not the model's:** anything that looks like a trick goes to a manager and is never marked urgent.
+- **Check it's working on a preview:** open `/api/read?sample=0` (or 1, 2) on the preview address. That doesn't work on the live domain.
 
 ## Deploying
 

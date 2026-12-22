@@ -21,7 +21,13 @@ const items = only ? examples.items.filter((ex) => ex.id === only) : examples.it
 
   {items.map((ex, i) => (
     <div class="ex" id={`ex-${ex.id}`} hidden={i > 0} {...(only ? {} : { role: 'tabpanel', 'aria-labelledby': `tab-${ex.id}` })}>
-      <div>
+      {'filmed' in ex && !only && (
+        <div class="after">
+          <p class="after-title">{ex.filmed!.title}</p>
+          <p>{ex.filmed!.body}</p>
+        </div>
+      )}
+      <div class:list={['whole', { repeat: 'filmed' in ex && !only }]}>
         <p class="say">{ex.intro}</p>
         <ol class="counts" data-draw>
           {ex.steps.map((s) => (
@@ -154,6 +160,13 @@ const items = only ? examples.items.filter((ex) => ex.id === only) : examples.it
   .ex[hidden] { display: none; }
   @media (width >= 60rem) { .ex { grid-template-columns: 1fr 1fr; gap: 5rem; align-items: start; min-height: 32rem; } }
   .say { font-size: var(--step-1); font-weight: 500; }
+  /* On the home page the scene above has already shown the first job from the start. */
+  .after { display: none; }
+  .after-title { font-size: var(--step-2); font-weight: 300; line-height: 1.2; letter-spacing: -0.02em; }
+  .after p + p { margin-top: 0.75rem; max-width: 27rem; color: var(--ink-2); }
+  :global(.filmed) .after { display: block; }
+  :global(.filmed) .repeat { display: none; }
+  @media print { :global(.filmed) .after { display: none; } :global(.filmed) .repeat { display: block; } }
 
   /* Where it all goes: the same orange line as the hero, with the last stop left open. */
   .counts { display: grid; gap: 2rem; margin: 1.5rem 0 0; padding: 0; list-style: none; }

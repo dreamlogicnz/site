@@ -4,13 +4,16 @@ import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import CopyPaste from '../components/CopyPaste.astro';
 import Jobs from '../components/Jobs.astro';
+import Film from '../components/Film.astro';
 import WorkedExamples from '../components/WorkedExamples.astro';
+import Reader from '../components/Reader.astro';
+import { reader } from '../data/reader';
 import DataDiagram from '../components/DataDiagram.astro';
 import CostNow from '../components/CostNow.astro';
 import Papers from '../components/Papers.astro';
 import Questions from '../components/Questions.astro';
 import {
-  site, hero, work, examples, why, cost, options, engage, papers, questions, data, about, contact, mailto,
+  site, hero, demo, work, examples, why, cost, options, engage, papers, questions, data, about, contact, mailto,
 } from '../data/site';
 ---
 <Base>
@@ -30,21 +33,19 @@ import {
   </header>
 
   <main id="main">
-    <section id="work" class="sec">
-      <div class="wrap">
-        <h2>{work.heading}</h2>
-        <p class="intro">{work.intro}</p>
-        <Jobs />
-      </div>
+    <section id="example" class="dark screen-only">
+      <Film />
     </section>
 
-    <section id="example" class="sec cloud">
+    <section id="deal" class="sec cloud">
       <div class="wrap">
         <h2>{examples.heading}</h2>
         <p class="intro">{examples.intro}</p>
         <WorkedExamples />
       </div>
     </section>
+
+    {reader.on && <Reader />}
 
     <section class="sec why">
       <div class="wrap split">
@@ -53,6 +54,14 @@ import {
           {why.paragraphs.map((p) => <p>{p}</p>)}
           <DataDiagram />
         </div>
+      </div>
+    </section>
+
+    <section id="work" class="sec cloud">
+      <div class="wrap">
+        <h2>{work.heading}</h2>
+        <p class="intro">{work.intro}</p>
+        <Jobs />
       </div>
     </section>
 
@@ -169,6 +178,7 @@ import {
           <button type="button" class="copy" data-copy={site.email} data-copied={contact.copy.done} hidden>{contact.copy.label}</button>
           <span class="sr-only" role="status" data-copy-status></span>
         </div>
+        <p class="clock" data-clock={JSON.stringify({ ...contact.clock, each: papers.findings.steps[1].minutes, of: demo.of })} hidden></p>
       </div>
     </section>
   </main>
@@ -176,9 +186,31 @@ import {
   <SiteFooter />
 </Base>
 
+<script>
+  // How long the page has been open, in invoices. Nothing's recorded: it's the browser's own clock.
+  const clock = document.querySelector<HTMLElement>('[data-clock]')!;
+  const { early, later, over, each, of } = JSON.parse(clock.dataset.clock!);
+  const small = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
+  const tens = ['', '', 'twenty', 'thirty', 'forty', 'fifty'];
+  const say = (n: number) => (n < 20 ? small[n] : n < 60 ? tens[Math.floor(n / 10)] + (n % 10 ? `-${small[n % 10]}` : '') : String(n));
+  const big = (w: string) => w[0].toUpperCase() + w.slice(1);
+  const tell = () => {
+    const minutes = Math.round(performance.now() / 60000), done = Math.floor(minutes / each);
+    const time = minutes < 1 ? 'less than a minute' : minutes === 1 ? 'about a minute' : `${say(minutes)} minutes`;
+    clock.textContent = done >= of ? over : (done ? later : early).replace('{time}', time).replace('{done}', say(done)).replace('{left}', big(say(of - done)));
+  };
+  let ticking: ReturnType<typeof setInterval> | undefined;
+  clock.hidden = false;
+  tell();
+  new IntersectionObserver((es) => {
+    clearInterval(ticking);
+    if (es[es.length - 1].isIntersecting) { tell(); ticking = setInterval(tell, 15000); }
+  }).observe(clock);
+</script>
+
 <style>
   /* Hero */
-  .hero { padding-bottom: clamp(3rem, 7vw, 5.5rem); }
+  .hero { overflow: hidden; overflow: clip; padding-bottom: clamp(3rem, 7vw, 5.5rem); }
   .hero-grid { display: grid; align-items: center; gap: 3rem; padding-top: clamp(2.5rem, 6vw, 4.5rem); }
   @media (width >= 60rem) { .hero-grid { grid-template-columns: 1fr 1fr; gap: 4rem; } }
   h1 { font-size: var(--step-4); font-weight: 300; letter-spacing: -0.035em; line-height: 1.02; max-width: 7.9em; }
@@ -255,4 +287,7 @@ import {
   .email:hover { color: #fff; }
   .copy { min-height: 2.75rem; padding: 0.4rem 0.9rem; border: 1px solid var(--steel); border-radius: 0.4rem; background: none; color: var(--mist); font: 400 0.95rem/1.2 var(--font); cursor: pointer; }
   .copy:hover { border-color: var(--slate); color: #fff; }
+  .clock { margin-top: clamp(2.5rem, 6vw, 4rem); max-width: 40rem; min-height: 4.5em; font-weight: 300; color: var(--slate); }
+  @media (width >= 48rem) { .clock { min-height: 3.2em; } }
+  @media print { .clock { display: none; } }
 </style>

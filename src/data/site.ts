@@ -16,8 +16,8 @@ export const site = {
 export const banner: string | null = null;
 
 export const nav = [
-  { href: '/#work', label: 'What we automate' },
   { href: '/#example', label: 'How it works' },
+  { href: '/#work', label: 'What we automate' },
   { href: '/#engage', label: 'Pricing' },
   { href: '/security/', label: 'Data and security' },
   { href: '/#contact', label: 'Contact' },
@@ -101,12 +101,24 @@ export const work = {
   more: 'See the whole job',
 };
 
+// The same forty invoices, as one scene the visitor scrolls through. These are the words; the paper is drawn by
+// src/scripts/film.ts. The numbers have to match the opening and the first worked example.
+export const film = {
+  beats: [
+    { title: 'One job, start to finish', body: 'Say 40 supplier invoices come in this week, and no two suppliers lay theirs out the same.' },
+    { title: 'Each one is read and checked', body: 'Against what you ordered, your price list and what you’ve already been billed for.' },
+    { count: 37, title: 'match', body: 'They go into your accounts, ready to approve.' },
+    { count: 3, title: 'need you', body: 'Something doesn’t add up, so they stop and wait for a person, with the reason.' },
+  ],
+  tally: { read: 'read', matched: 'matched', stopped: 'stopped' },
+};
+
 // Worked examples: what an automated job looks like from the customer's side. The visitor picks one.
 // The numbers are made up, but each has to add up: the first count is the other two together, and the
 // last count is how many are in the queue. `npm run check` tests this.
 export const examples = {
-  heading: 'One job, start to finish',
-  intro: 'Pick one, then deal with the three that need you.',
+  heading: 'Now deal with the three',
+  intro: 'This is all that’s left for a person to do. Try it with the invoices, or pick a different job.',
   choose: 'Choose a job',
   queueTitle: 'Waiting for you',
   again: 'Start again',
@@ -116,6 +128,8 @@ export const examples = {
       id: 'invoices',
       tab: 'Invoices',
       intro: 'Say 40 supplier invoices come in this week.',
+      // Used instead of the intro and the steps when the visitor has just scrolled through the scene above.
+      filmed: { title: 'The other 37 are done.', body: 'They’re in your accounts, ready to approve. These three come with the facts beside them, so you can decide and move on.' },
       steps: [
         { count: 40, title: 'come in', body: 'Each one is read as it lands, even when every supplier lays theirs out differently.' },
         { count: 37, title: 'match', body: 'Every line agrees with the order and your price list. They go into your accounts, ready to approve.' },
@@ -466,6 +480,10 @@ export const questions = {
       a: 'Your data map says what each provider sees, how long they keep it and whether they can train on it, before anything goes live. If you don’t like an answer, we use a different provider or run the AI on your own hardware.',
     },
     {
+      q: 'Do you use this yourselves?',
+      a: 'Every day, starting with this website. AI writes it and checks it, and nothing goes live until one of us has looked and said yes. You’d get the same deal.',
+    },
+    {
       q: 'How will we know it worked?',
       a: 'We measure the job before we start, then report the hours saved every month. You’re comparing two numbers from your own business.',
     },
@@ -570,6 +588,13 @@ export const contact = {
   ],
   cta: { label: 'Book a free first call', subject: 'First call' },
   copy: { label: 'Copy address', done: 'Copied' },
+  // The last line on the page. It counts how long the page has been open, in the visitor's browser, and compares it
+  // with keying in the forty invoices by hand at the eight minutes each in the sample findings.
+  clock: {
+    early: 'You’ve been here {time}. Keying in one of those invoices by hand takes about eight, so you’d still be on the first. There are forty.',
+    later: 'You’ve been here {time}. At eight minutes an invoice, that’s {done} keyed in by hand. {left} to go.',
+    over: 'This page has been open for more than five hours. By hand, that’s all forty invoices keyed in. The next forty come in on Monday.',
+  },
   emailBody: 'Business name:\n\nIndustry:\n\nThe job I’d automate first:\n\nRoughly how many people do it:\n\nThe systems involved:\n\nAnything else you’d like help with:\n',
 };
 
@@ -583,8 +608,9 @@ export const privacy = {
     {
       heading: 'What we collect',
       body: [
-        'This website uses privacy-friendly analytics to count visits and see which pages are useful. It doesn’t use cookies or advertising trackers, it doesn’t follow you across other sites, and it has no forms. We don’t build profiles of visitors.',
+        'This website uses privacy-friendly analytics to count visits and see which pages are useful. It doesn’t use cookies or advertising trackers, and it doesn’t follow you across other sites. We don’t build profiles of visitors.',
         'The cost calculator and the examples run in your browser. Nothing you enter or choose reaches us unless you send it in an email.',
+        'The message reader on the home page is different. When you press “Read it”, your message goes to an AI model run by the company that hosts this site, which may be outside New Zealand, and the answer comes straight back to you. We don’t save your message and we never see it. The hosting company says it keeps messages only for as long as it takes to answer them, apart from anything the law makes it keep, and that it doesn’t train AI on them. To stop it being overused, your IP address is counted against a limit for about a minute.',
         'Like any website, the service that hosts and protects it records basic technical details of each visit, such as your IP address, browser and the page requested. These are used only to measure visits, protect the site from attacks and keep it working.',
         'If you email us, we receive what you choose to send: usually your name, email address, organisation and a description of the work you’d like help with.',
       ],
@@ -618,6 +644,7 @@ export const footer = {
   more: 'More',
   links: [
     { href: '/#example', label: 'How it works' },
+    { href: '/#real', label: 'Try a real one' },
     { href: '/#engage', label: 'Pricing' },
     { href: '/security/', label: 'Data and security' },
     { href: '/privacy/', label: 'Privacy' },
