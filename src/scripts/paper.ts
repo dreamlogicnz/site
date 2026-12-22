@@ -226,9 +226,11 @@ export class Paper {
   // Gets everything ready a little at a time, so nothing else on the page stutters. Throws if the browser can't do
   // it, so callers can keep their still version. `tallest` is how tall a sheet will get, in CSS pixels.
   static async make(canvas: HTMLCanvasElement, tallest: number) {
-    const breath = () => new Promise<void>((go) => setTimeout(go, 0));
+    const breath = (ms = 0) => new Promise<void>((go) => setTimeout(go, ms));
     await Promise.all([300, 400, 600].map((w) => document.fonts.load(`${w} 40px Outfit`)));
-    const paper = new Paper(canvas), k = Math.max(0.6, Math.min(1.25, (tallest * Math.min(window.devicePixelRatio || 1, 2) * 1.25) / H));
+    const paper = new Paper(canvas);
+    for (const step of paper.steps()) { await breath(); step(); }
+    const k = Math.max(0.6, Math.min(1.25, (tallest * Math.min(window.devicePixelRatio || 1, 2) * 1.25) / H));
     await breath();
     const { gl } = paper;
     let started = false;
@@ -239,28 +241,39 @@ export class Paper {
       await breath();
     }
     gl.generateMipmap(gl.TEXTURE_2D);
+    // Every question asked of the graphics chip waits for it to finish what it's doing, so they're all left until now.
+    await breath(150);
     paper.link();
-    // Draw one of everything where nobody can see it. The first time is always the slow one.
     await breath();
-    canvas.width = canvas.height = 2;
-    paper.draw([sheet({ h: 1, a: 0.01 })], { x: 0, y: 0, z: 0, rx: 0, ry: 0, rz: 0, size: 1, knot: 1, glow: 0.02, a: 0.01 });
-    if (gl.getError() || gl.isContextLost()) throw new Error('graphics');
     paper.fit();
+    await breath();
+    // Draw one of everything, too faint to see. The first time is always the slow one.
+    paper.draw([sheet({ h: 1, a: 0.01 })], { x: 0, y: 0, z: 0, rx: 0, ry: 0, rz: 0, size: 1, knot: 1, glow: 0.02, a: 0.01 });
+    await breath(100);
+    if (gl.getError() || gl.isContextLost()) throw new Error('graphics');
     return paper;
   }
   private constructor(public canvas: HTMLCanvasElement) {
     const gl = canvas.getContext('webgl2', { alpha: true, antialias: true, premultipliedAlpha: true, powerPreference: 'low-power' });
     if (!gl) throw new Error('no webgl2');
     this.gl = gl;
+    canvas.addEventListener('webglcontextlost', () => { this.dead = true; });
+  }
+  private *steps(): Generator<() => void> {
+    const { gl } = this;
     const make = (v: string, f: string) => {
       const p = gl.createProgram()!;
       for (const [t, src] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]] as const) { const s = gl.createShader(t)!; gl.shaderSource(s, src); gl.compileShader(s); gl.attachShader(p, s); }
       gl.linkProgram(p);
       return p;
     };
-    this.sheets = make(SHEET_V, SHEET_F);
-    this.solids = make(SOLID_V, SOLID_F);
-    this.beam = make(BEAM_V, BEAM_F);
+    yield () => { this.sheets = make(SHEET_V, SHEET_F); };
+    yield () => { this.solids = make(SOLID_V, SOLID_F); };
+    yield () => { this.beam = make(BEAM_V, BEAM_F); };
+    yield () => this.shapes();
+  }
+  private shapes() {
+    const { gl } = this;
     this.none = gl.createVertexArray()!;
     // One sheet: a grid of little squares, so it can bend.
     const NX = 8, NY = 14, v: number[] = [];
@@ -279,13 +292,8 @@ export class Paper {
     gl.bindVertexArray(null);
     gl.bindTexture(gl.TEXTURE_2D, this.art = gl.createTexture()!);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-    const af = gl.getExtension('EXT_texture_filter_anisotropic');
-    if (af) gl.texParameterf(gl.TEXTURE_2D, af.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, gl.getParameter(af.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
     gl.enable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-    canvas.addEventListener('webglcontextlost', () => { this.dead = true; });
-    this.fit();
   }
-  // Asking about a program makes the browser wait for it, so it's left until the printing's done.
   private link() {
     const { gl } = this;
     for (const p of [this.sheets, this.solids, this.beam]) if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error('shader');
@@ -293,6 +301,9 @@ export class Paper {
     for (const n of ['view', 'at', 'spin', 'size', 'colour', 'glow']) this.u[`s_${n}`] = gl.getUniformLocation(this.solids, n);
     for (const n of ['view', 'at', 'spin', 'size', 'glow']) this.u[`b_${n}`] = gl.getUniformLocation(this.beam, n);
     gl.useProgram(this.sheets); gl.uniform4fv(this.u.rings, RINGS);
+    // Keeps the print sharp on a sheet that's turned away.
+    const af = gl.getExtension('EXT_texture_filter_anisotropic');
+    if (af) gl.texParameterf(gl.TEXTURE_2D, af.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, gl.getParameter(af.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
   }
 
   // Phones are short of memory, so hand it back when the scene is over.

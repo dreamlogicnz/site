@@ -388,7 +388,7 @@ const fields = ['supplier', 'number', 'date', 'total'] as const;
   /* Room for the paper to fly in, over the top of everything around it. */
   .air { position: absolute; z-index: 4; inset: -60% -22% -14%; width: 144%; height: 174%; pointer-events: none; }
   @media (width < 60rem) { .air { inset: -110% -14% -14%; width: 128%; height: 224%; } }
-  .air[hidden] { display: none; }
+  .air[hidden] { display: block; visibility: hidden; } /* still there, so it can be made ready at the right size */
   .scene { position: relative; aspect-ratio: 100 / 80; font-size: clamp(0.68rem, 2.6cqw, 0.9rem); line-height: 1.35; color: var(--ink); }
   .scene p { margin: 0; white-space: nowrap; }
   .scene b, .scene strong { font-weight: 600; }
