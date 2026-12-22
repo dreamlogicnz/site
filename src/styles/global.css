@@ -35,7 +35,9 @@
 }
 
 *, ::before, ::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+html { -webkit-text-size-adjust: 100%; }
+/* Links glide down the page once it has loaded. Arriving from another page goes straight there. */
+html.settled { scroll-behavior: smooth; }
 body {
   margin: 0;
   background: var(--paper);
@@ -92,7 +94,7 @@ img, svg { display: block; }
 /* Pages fade into each other where the browser can do it. */
 @media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
+  html.settled { scroll-behavior: auto; }
   *, ::before, ::after { transition: none !important; animation: none !important; }
 }
 

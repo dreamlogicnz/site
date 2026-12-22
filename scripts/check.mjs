@@ -37,7 +37,8 @@ for (const page of pages) {
 const data = readFileSync('src/data/site.ts', 'utf8');
 
 // Each worked example has to add up: everything that comes in either goes through or needs a person.
-const { examples, contact, demo, cost, papers } = await import('../src/data/site.ts');
+const { examples, contact, demo, film, cost, papers } = await import('../src/data/site.ts');
+const { reader, pieces } = await import('../src/data/reader.ts');
 for (const ex of examples.items) {
   const [all, through, stopped] = ex.steps.map((s) => s.count);
   if (all !== through + stopped) errors.push(`example "${ex.id}": ${all} is not ${through} + ${stopped}`);
@@ -54,6 +55,10 @@ const invoices = examples.items[0], money = (s) => Math.round(Number(s.replace(/
 same('opening and first example, how many come in', demo.of, invoices.steps[0].count);
 same('opening and first example, how many match', demo.matched, invoices.steps[1].count);
 same('opening, reasons listed and invoices stopped', demo.stopped.length, demo.of - demo.matched);
+same('scene and opening, how many match', film.beats[2].count, demo.matched);
+same('scene and opening, how many stop', film.beats[3].count, demo.of - demo.matched);
+if (!film.beats[0].body.includes(String(demo.of))) errors.push(`the scene's first words don't mention ${demo.of} invoices`);
+for (const n of [1, 2, 3, 4]) if (!existsSync(`dist/film/${n}.webp`)) errors.push(`missing dist/film/${n}.webp (run scripts/film-stills.py)`);
 for (const v of demo.invoices) same(`opening, ${v.supplier}'s lines and total`, v.lines.reduce((n, [, m]) => n + money(m), 0), money(v.total));
 const { findings, report } = papers;
 const [people, hours, rate] = cost.inputs.map((i) => i.value);
@@ -61,6 +66,7 @@ const weekly = (findings.steps.reduce((n, s) => n + s.minutes, 0) * findings.per
 same('sample findings and first example, invoices a week', findings.perWeek, invoices.steps[0].count);
 same("sample findings and the calculator's starting hours", weekly, people * hours);
 const figure = (label) => findings.figures.find((f) => f.label === label).value;
+same('sample findings, minutes to key one in, and the last line on the page', findings.steps.find((x) => x.label === 'Key it in').minutes, 8);
 same('sample findings, cost a year', figure('What it costs you a year'), `$${(weekly * cost.weeks * rate).toLocaleString('en-NZ')}`);
 same('sample report, matched and stopped', report.ran.matched + report.ran.stopped, report.ran.total);
 if (!report.parts[0].body.startsWith(`${report.ran.total} invoices. ${report.ran.matched} matched and ${report.ran.stopped} `)) errors.push("sample report: the words don't match the numbers");
@@ -68,6 +74,14 @@ const saved = weekly - Number(figure('After').replace(/\D/g, ''));
 same('sample report, hours back', report.subject.match(/\d+/)[0], String(Math.round((saved * report.ran.total) / findings.perWeek)));
 const months = (money(figure('Fixed price to build it')) / 100 / (saved * cost.weeks * rate - cost.run * 12)) * 12;
 if (Math.round(months) !== 8 || !findings.verdict.includes('eight months')) errors.push(`sample findings: it pays for itself in ${months.toFixed(1)} months, check the verdict`);
+
+// The message reader: the samples have to fit, and cutting one into pieces mustn't lose any of it.
+for (const m of reader.samples) {
+  if (m.message.length < reader.least || m.message.length > reader.most) errors.push(`reader sample "${m.label}" is too short or too long`);
+  if (pieces(m.message).join('') !== m.message) errors.push(`reader sample "${m.label}" changes when it's cut into pieces`);
+}
+if (reader.on !== ids.has('real')) errors.push(`reader.on is ${reader.on} but the section ${ids.has('real') ? 'is' : "isn't"} on the page`);
+for (const j of jobs) for (const o of j.odd) if (o.length !== 3 || !o[2]) errors.push(`job "${j.slug}", "${o[0]}" doesn't say what happens to it`);
 
 // The calculator fills its numbers into this line of the enquiry email.
 if (!contact.emailBody.includes('Roughly how many people do it:')) errors.push('contact.emailBody has lost the line the calculator fills in');
