@@ -16,7 +16,7 @@ import { site, hero, why, services, work, engage, data, about, contact, mailto }
         <h1>{hero.heading}</h1>
         <p class="lead">{hero.lead}</p>
         <div class="actions">
-          <a class="btn btn-primary" href="#contact">{hero.primaryCta.label}</a>
+          <a class="btn btn-primary" href={contact.cta.href}>{hero.primaryCta.label}</a>
           <a class="btn btn-ghost" href={hero.secondaryCta.href}>{hero.secondaryCta.label}</a>
         </div>
       </div>
@@ -94,9 +94,10 @@ import { site, hero, why, services, work, engage, data, about, contact, mailto }
             </li>
           ))}
         </ol>
-        <div class="actions">
-          <a class="btn btn-primary" href={mailto(contact.cta.subject, contact.emailBody)}>{contact.cta.label}</a>
-          <a class="email" href={mailto()}>{site.email}</a>
+        <div class="actions"><a class="btn btn-primary" href={contact.cta.href}>{contact.cta.label}</a></div>
+        <p class="write">{contact.write}</p>
+        <div class="actions write-actions">
+          <a class="email" href={mailto(contact.emailSubject, contact.emailBody)}>{site.email}</a>
           <button type="button" class="copy" data-copy={site.email} data-copied={contact.copy.done} hidden>{contact.copy.label}</button>
           <span class="sr-only" role="status" data-copy-status></span>
         </div>
@@ -148,6 +149,8 @@ import { site, hero, why, services, work, engage, data, about, contact, mailto }
   .next-steps h3::before { content: counter(step); margin-right: 0.6rem; color: var(--orange); }
   .next-steps h3 { color: #fff; font-size: var(--step-1); font-weight: 600; line-height: 1.3; }
   .next-steps p { margin-top: 0.4rem; font-weight: 300; }
+  .write { margin-top: 2rem; }
+  .write-actions { margin-top: 0.5rem; }
   .email { color: var(--mist); font-size: var(--step-1); font-weight: 300; text-underline-offset: 4px; }
   .email:hover { color: #fff; }
   .copy { min-height: 2.75rem; padding: 0.4rem 0.9rem; border: 1px solid var(--steel); border-radius: 0.4rem; background: none; color: var(--mist); font: 400 0.95rem/1.2 var(--font); cursor: pointer; }

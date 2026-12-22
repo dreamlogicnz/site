@@ -25,7 +25,7 @@ import { site, nav, contact } from '../data/site';
       <ul class="links">
         {nav.map((item) => <li><a href={item.href}>{item.label}</a></li>)}
       </ul>
-      <a class="btn btn-primary call" href="/#contact">{contact.cta.label}</a>
+      <a class="btn btn-primary call" href={contact.cta.href}>{contact.cta.label}</a>
       <details class="menu" data-menu>
         <summary>Menu</summary>
         <ul>

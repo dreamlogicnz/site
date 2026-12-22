@@ -54,7 +54,7 @@ import { site, data, security as t, papers, contact, mailto } from '../data/site
         <p class="intro">{t.end.body}</p>
         <div class="actions">
           <a class="btn btn-primary" href={mailto('Data and security')}>{site.email}</a>
-          <a class="btn btn-ghost" href={mailto(contact.cta.subject, contact.emailBody)}>{contact.cta.label}</a>
+          <a class="btn btn-ghost" href={contact.cta.href}>{contact.cta.label}</a>
         </div>
       </div>
     </section>

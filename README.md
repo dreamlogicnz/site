@@ -20,6 +20,7 @@ The DreamLogic website. Astro static site, deployed on Cloudflare Workers as pla
 | Logo | `src/components/Logo.astro`, `public/favicon.svg` |
 | Brand colours, type scale, buttons | `src/styles/global.css` |
 | Pictures shown when a link is shared | `public/share/`, made by `scripts/share-images.py` (run it again if a page heading or drawing changes) |
+| Where "Book a free first call" leads | `public/_redirects` (the buttons all go to `/book`) |
 | Security headers | `public/_headers` |
 | Search-engine visibility | `site.indexable` in `src/data/site.ts` (false = staging) |
 

@@ -24,6 +24,7 @@ for (const page of pages) {
     links += 1;
     const [path, hash] = href.split('#');
     const to = path || page;
+    if (to === '/book') continue; // checked further down
     if (!html[to]) errors.push(`${page} links to ${href}, which isn't a page (end it with a slash?)`);
     else if (hash && !idsOn(to).has(hash)) errors.push(`${page} links to ${href}, but there's no #${hash} there`);
   }
@@ -77,6 +78,9 @@ for (const j of jobs) for (const o of j.odd) if (o.length !== 3 || !o[2]) errors
 
 // The calculator fills its numbers into this line of the enquiry email.
 if (!contact.emailBody.includes('Roughly how many people do it:')) errors.push('contact.emailBody has lost the line the calculator fills in');
+
+// The call buttons go to /book, which has to lead to a booking page.
+if (home.includes('href="/book"') && !/^\/book\s+https:\/\/\S+\s+302$/m.test(read('dist/_redirects'))) errors.push('/book has no booking page to go to yet (public/_redirects)');
 
 const indexable = /indexable:\s*true/.test(data);
 const noindex = home.includes('noindex');

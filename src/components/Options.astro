@@ -1,6 +1,6 @@
 ---
 // "What else could you do?": the other ways to deal with the same job, and when it's us.
-import { options } from '../data/site';
+import { options, contact } from '../data/site';
 ---
 <ul class="others">
   {options.items.map((o) => (
@@ -17,7 +17,7 @@ import { options } from '../data/site';
   </ul>
   <div class="us-act">
     <p>{options.us.body}</p>
-    <a class="btn btn-primary" href="/#contact">{options.us.cta}</a>
+    <a class="btn btn-primary" href={contact.cta.href}>{options.us.cta}</a>
   </div>
 </div>
 
