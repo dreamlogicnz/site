@@ -10,16 +10,17 @@ The DreamLogic website. Astro static site, deployed on Cloudflare Workers. Every
 | Any wording, prices, steps, contact email | `src/data/site.ts` |
 | The six jobs (home page panels and their own pages) | `src/data/jobs.ts` |
 | Home page layout | `src/pages/index.astro`, with bigger pieces in `src/components/` |
+| Pricing page (steps in full, samples, calculator, other options, questions) | `src/pages/pricing.astro` |
 | Job pages, IT page | `src/pages/jobs/[slug].astro`, `src/pages/security.astro` |
 | Header, slim header, footer | `src/components/SiteHeader.astro`, `src/components/SiteFooter.astro` |
 | Copy-and-paste demo in the opening | `src/components/CopyPaste.astro` (words and invoices come from `demo` in `site.ts`) |
-| "One job, start to finish", the scene you scroll through | `src/components/Film.astro` (words come from `film` in `site.ts`), `src/scripts/film.ts` (where every invoice is at any point) |
-| The 3D paper itself, and what's printed on it | `src/scripts/paper.ts` (WebGL2, no library; used by the opening and the scene) |
-| Still pictures for people with motion or 3D turned off | `public/film/`, made by `scripts/film-stills.py` (run it again if the scene changes how it looks) |
+| "One job, start to finish" | `src/components/OneJob.astro` (words and numbers come from `oneJob` in `site.ts`) |
+| Its three pictures | `public/film/`, made by `scripts/scene-stills.py` from `scripts/scene.ts` (run it again if the numbers change) |
+| The 3D paper in the opening, and what's printed on it | `src/scripts/paper.ts` (WebGL2, no library) |
 | "This one's real", the message reader | `src/data/reader.ts` (words, samples, limits and an on/off switch), `src/components/Reader.astro`, `src/worker.ts` (the part that does the reading) |
 | Drawings of the six jobs | `src/components/JobDrawing.astro` |
 | Sample findings, data map and monthly report | `src/components/Papers.astro`, `src/components/DataMap.astro` (from `papers` in `site.ts`) |
-| "Now deal with the three" examples | `src/components/WorkedExamples.astro` (words and numbers come from `examples` in `site.ts`; each has to add up) |
+| "What's left for a person" examples | `src/components/WorkedExamples.astro` (words and numbers come from `examples` in `site.ts`; each has to add up) |
 | "What's it costing you now?" calculator | `src/components/CostNow.astro` (ranges and verdicts come from `cost` in `site.ts`) |
 | Logo | `src/components/Logo.astro`, `public/favicon.svg` |
 | Brand colours, type scale, buttons | `src/styles/global.css` |
@@ -36,6 +37,14 @@ npm run dev      # local dev server at http://localhost:4321
 npm run build    # builds to ./dist
 npm run check    # post-build sanity checks (pages, files, links, made-up numbers agree, noindex)
 ```
+
+## Keeping it believable
+
+The numbers in the examples are made up, and labelled as made up. They still have to be believable to somebody who
+does the job. Nearly one supplier invoice in five needs a person to look at it, and the best accounts teams get that to
+about one in nine, so ours stops one in seven. `npm run check` fails if an example does better than the best.
+
+The awkward cases on the job pages say how we'd plan for each one, as a rule. They don't describe a product.
 
 ## The message reader
 

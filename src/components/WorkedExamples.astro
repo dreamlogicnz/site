@@ -1,6 +1,7 @@
 ---
-// "One job, start to finish": what an automated job looks like from the customer's side.
-// The visitor picks a job, sees where everything goes (left), then deals with the three that stopped (right).
+// What an automated job looks like from the customer's side: deal with three of the ones that stopped.
+// On the home page the visitor picks a job and gets one line about it. On a job page they see where everything
+// goes (left) as well as the ones that stopped (right).
 // Words and numbers come from `examples` in src/data/site.ts.
 // Nothing here is sent or stored. Without JavaScript the first example shows in full, with no buttons.
 // only: show a single example with no tabs, for the job pages.
@@ -20,14 +21,9 @@ const items = only ? examples.items.filter((ex) => ex.id === only) : examples.it
   )}
 
   {items.map((ex, i) => (
-    <div class="ex" id={`ex-${ex.id}`} hidden={i > 0} {...(only ? {} : { role: 'tabpanel', 'aria-labelledby': `tab-${ex.id}` })}>
-      {'filmed' in ex && !only && (
-        <div class="after">
-          <p class="after-title">{ex.filmed!.title}</p>
-          <p>{ex.filmed!.body}</p>
-        </div>
-      )}
-      <div class:list={['whole', { repeat: 'filmed' in ex && !only }]}>
+    <div class:list={['ex', { full: only }]} id={`ex-${ex.id}`} hidden={i > 0} {...(only ? {} : { role: 'tabpanel', 'aria-labelledby': `tab-${ex.id}` })}>
+      {!only && <p class="say">{ex.short}</p>}
+      {only && <div>
         <p class="say">{ex.intro}</p>
         <ol class="counts" data-draw>
           {ex.steps.map((s) => (
@@ -37,12 +33,12 @@ const items = only ? examples.items.filter((ex) => ex.id === only) : examples.it
             </li>
           ))}
         </ol>
-      </div>
+      </div>}
 
       <div class="queue" data-queue>
         <div class="q-head">
           <h3>{queueTitle}</h3>
-          <span class="q-count" data-count>{ex.queue.length}</span>
+          <span class="q-count" data-count data-of={ex.steps[2].count}>{ex.steps[2].count}</span>
         </div>
         <ol class="q-list">
           {ex.queue.map((item, n) => (
@@ -124,8 +120,7 @@ const items = only ? examples.items.filter((ex) => ex.id === only) : examples.it
 
       const show = () => {
         items.forEach((item, i) => { item.dataset.state = i < at ? 'done' : i === at ? 'open' : 'waiting'; });
-        count.textContent = String(items.length - at);
-        count.classList.toggle('clear', at === items.length);
+        count.textContent = String(Number(count.dataset.of) - at);
         finished.hidden = at < items.length;
         // Take keyboard and screen-reader users to whatever is next, without moving the page.
         const next = at < items.length ? items[at].querySelector<HTMLElement>('h4') : finished.querySelector<HTMLElement>('p');
@@ -150,24 +145,17 @@ const items = only ? examples.items.filter((ex) => ex.id === only) : examples.it
 </script>
 
 <style>
-  .tabs { display: inline-flex; margin-top: 2rem; padding: 0.25rem; border: 1px solid var(--slate); border-radius: 0.6rem; background: var(--paper); }
+  .tabs { display: inline-flex; padding: 0.25rem; border: 1px solid var(--slate); border-radius: 0.6rem; background: var(--paper); }
   .tabs button { min-height: 2.75rem; padding: 0.4rem 1.4rem; border: 0; border-radius: 0.4rem; background: none; color: var(--ink-2); font: 500 1rem/1.2 var(--font); cursor: pointer; transition: background-color 0.15s, color 0.15s; }
   .tabs button:hover { color: var(--ink); }
   .tabs button[aria-selected='true'] { background: var(--navy); color: #fff; }
   @media (width < 30rem) { .tabs { display: flex; } .tabs button { flex: 1; padding-inline: 0.25rem; } }
 
-  .ex { display: grid; gap: 2.5rem; margin-top: 2.25rem; }
+  .ex { display: grid; gap: 1.1rem; margin-top: 1.5rem; }
+  .ex.full { gap: 2.5rem; margin-top: 2.25rem; }
   .ex[hidden] { display: none; }
-  @media (width >= 60rem) { .ex { grid-template-columns: 1fr 1fr; gap: 5rem; align-items: start; min-height: 32rem; } }
+  @media (width >= 60rem) { .ex { min-height: 33rem; align-content: start; } .ex.full { grid-template-columns: 1fr 1fr; gap: 5rem; align-items: start; } }
   .say { font-size: var(--step-1); font-weight: 500; }
-  /* On the home page the scene above has already shown the first job from the start. */
-  .after { display: none; }
-  .after-title { font-size: var(--step-2); font-weight: 300; line-height: 1.2; letter-spacing: -0.02em; }
-  .after p + p { margin-top: 0.75rem; max-width: 27rem; color: var(--ink-2); }
-  :global(.filmed) .after { display: block; }
-  :global(.filmed) .repeat { display: none; }
-  @media print { :global(.filmed) .after { display: none; } :global(.filmed) .repeat { display: block; } }
-
   /* Where it all goes: the same orange line as the hero, with the last stop left open. */
   .counts { display: grid; gap: 2rem; margin: 1.5rem 0 0; padding: 0; list-style: none; }
   .counts li { position: relative; padding-left: 2.5rem; }
@@ -200,7 +188,6 @@ const items = only ? examples.items.filter((ex) => ex.id === only) : examples.it
   .q-head { display: flex; align-items: center; justify-content: space-between; padding: 0.9rem 1.25rem; background: var(--navy); color: #fff; }
   .q-head h3 { font-size: var(--step-0); font-weight: 600; letter-spacing: 0; }
   .q-count { display: grid; place-items: center; min-width: 1.75rem; height: 1.75rem; border-radius: 50%; background: var(--orange); color: var(--navy); font-size: 0.95rem; font-weight: 600; }
-  .q-count.clear { background: var(--slate); }
   .q-list { margin: 0; padding: 0; list-style: none; }
   .q-list li { padding: 1.1rem 1.25rem; }
   .q-list li + li { border-top: 1px solid var(--line); }

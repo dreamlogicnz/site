@@ -18,7 +18,7 @@ export const banner: string | null = null;
 export const nav = [
   { href: '/#example', label: 'How it works' },
   { href: '/#work', label: 'What we automate' },
-  { href: '/#engage', label: 'Pricing' },
+  { href: '/pricing/', label: 'Pricing' },
   { href: '/security/', label: 'Data and security' },
   { href: '/#contact', label: 'Contact' },
 ];
@@ -31,17 +31,19 @@ export const hero = {
 };
 
 // The opening, acted out beside the headline: forty invoices keyed in by hand, then the same forty automated.
-// The numbers match the first worked example further down (forty come in, 37 match, three need a person).
+// The numbers match the first worked example further down. They're made up, but keep them believable: across the
+// industry nearly one invoice in five needs a person, and the best teams get that to about one in nine. This is
+// one in seven. `stopped` says why, and its numbers have to add up to the ones that didn't match.
 export const demo = {
   of: 40,
-  matched: 37,
+  matched: 34,
   invoices: [
     { supplier: 'Example Timber', number: '20418', date: '12 March', total: '$1,264.00', lines: [['Framing', '$444.00'], ['Decking', '$612.00'], ['Fixings', '$208.00']] },
     { supplier: 'Example Fixings', number: '8815', date: '12 March', total: '$312.40', lines: [['Screws', '$96.40'], ['Brackets', '$148.00'], ['Sealant', '$68.00']] },
     { supplier: 'Example Electrical', number: '0977', date: '13 March', total: '$2,080.00', lines: [['Cable', '$640.00'], ['Lights', '$1,190.00'], ['Switches', '$250.00']] },
     { supplier: 'Example Freight', number: '55102', date: '13 March', total: '$96.60', lines: [['Pickup', '$31.60'], ['Delivery', '$55.00'], ['Fuel', '$10.00']] },
   ],
-  stopped: ['The price is over your list', 'It might be a duplicate', 'Nobody ordered it'],
+  stopped: ['3 prices over your list', '1 possible duplicate', '2 that nobody ordered'],
   doc: 'Invoice',
   app: 'Your accounts',
   labels: { supplier: 'Supplier', number: 'Number', date: 'Date', total: 'Total' },
@@ -60,14 +62,14 @@ export const demo = {
     start: 'Forty invoices to key in.',
     left: ['One down. Thirty-nine to go.', 'Two down. Thirty-eight to go.', 'Three down. Thirty-seven to go.', 'Four down. Still thirty-six to go.'],
     running: 'Reading all forty.',
-    done: 'Thirty-seven done. Three need you.',
+    done: 'Thirty-four done. Six need you.',
   },
-  link: 'Deal with them',
+  link: 'See what those look like',
   aloud: {
     hand: 'By hand: each invoice is copied into the accounts, one field at a time. Forty to go.',
-    auto: 'Automated: thirty-seven invoices are in the accounts and three are waiting for you.',
+    auto: 'Automated: thirty-four invoices are in the accounts and six are waiting for you.',
   },
-  caption: 'Forty supplier invoices. By hand, a cursor copies the supplier, number, date and total from each one into the accounts, one field at a time. Automated, thirty-seven go into the accounts on their own and three wait for a person.',
+  caption: 'Forty supplier invoices. By hand, a cursor copies the supplier, number, date and total from each one into the accounts, one field at a time. Automated, thirty-four go into the accounts on their own and six wait for a person.',
 };
 
 // Why AI needs DreamLogic: the data problem. Follows the worked examples.
@@ -101,24 +103,24 @@ export const work = {
   more: 'See the whole job',
 };
 
-// The same forty invoices, as one scene the visitor scrolls through. These are the words; the paper is drawn by
-// src/scripts/film.ts. The numbers have to match the opening and the first worked example.
-export const film = {
-  beats: [
-    { title: 'One job, start to finish', body: 'Say 40 supplier invoices come in this week, and no two suppliers lay theirs out the same.' },
-    { title: 'Each one is read and checked', body: 'Against what you ordered, your price list and what you’ve already been billed for.' },
-    { count: 37, title: 'match', body: 'They go into your accounts, ready to approve.' },
-    { count: 3, title: 'need you', body: 'Something doesn’t add up, so they stop and wait for a person, with the reason.' },
+// The same forty invoices, in three pictures. The pictures come from scripts/scene-stills.py, so run that again if
+// the numbers change. They have to match the opening and the first worked example.
+export const oneJob = {
+  heading: 'One job, start to finish',
+  intro: 'Say 40 supplier invoices come in this week, and no two suppliers lay theirs out the same. The numbers are made up, but ordinary.',
+  steps: [
+    { picture: 'checked', title: 'Each one is read and checked', body: 'Against what you ordered, your price list and what you’ve already been billed for.' },
+    { picture: 'match', count: 34, title: 'match', body: 'They’re entered in your accounts, ready for you to approve.' },
+    { picture: 'need-you', count: 6, title: 'need you', body: 'The price is over your list, it might be a duplicate, or nobody ordered it. They wait for a person.' },
   ],
-  tally: { read: 'read', matched: 'matched', stopped: 'stopped' },
 };
 
-// Worked examples: what an automated job looks like from the customer's side. The visitor picks one.
-// The numbers are made up, but each has to add up: the first count is the other two together, and the
-// last count is how many are in the queue. `npm run check` tests this.
+// Worked examples: what an automated job looks like from the customer's side. The visitor picks one and deals with
+// three of the ones that stopped. The numbers are made up, but each has to add up: the first count is the other two
+// together. `npm run check` tests this. `short` is used on the home page, the intro and steps on the job pages.
 export const examples = {
-  heading: 'Now deal with the three',
-  intro: 'This is all that’s left for a person to do. Try it with the invoices, or pick a different job.',
+  heading: 'What’s left for a person',
+  intro: 'The ones that stop come with the facts beside them. Try a few.',
   choose: 'Choose a job',
   queueTitle: 'Waiting for you',
   again: 'Start again',
@@ -128,12 +130,11 @@ export const examples = {
       id: 'invoices',
       tab: 'Invoices',
       intro: 'Say 40 supplier invoices come in this week.',
-      // Used instead of the intro and the steps when the visitor has just scrolled through the scene above.
-      filmed: { title: 'The other 37 are done.', body: 'They’re in your accounts, ready to approve. These three come with the facts beside them, so you can decide and move on.' },
+      short: '34 of the 40 matched. Here are three of the six that didn’t.',
       steps: [
         { count: 40, title: 'come in', body: 'Each one is read as it lands, even when every supplier lays theirs out differently.' },
-        { count: 37, title: 'match', body: 'Every line agrees with the order and your price list. They go into your accounts, ready to approve.' },
-        { count: 3, title: 'need you', body: 'Something doesn’t add up, so they stop and wait for a person, with the reason.' },
+        { count: 34, title: 'match', body: 'Every line agrees with the order and your price list. They’re entered in your accounts, ready to approve.' },
+        { count: 6, title: 'need you', body: 'Something doesn’t add up, so they stop and wait for a person, with the reason.' },
       ],
       queue: [
         {
@@ -174,16 +175,17 @@ export const examples = {
           ],
         },
       ],
-      done: { title: 'All 40 done. You looked at three.', body: 'Whoever used to key in the other 37 has that time back.' },
+      done: { title: 'You get the idea.', body: 'The other three wait in the same place. The 34 that matched only needed approving.' },
     },
     {
       id: 'jobs',
       tab: 'Job costs',
       intro: 'Say your crews finish 60 jobs this week.',
+      short: 'Say your crews finish 60 jobs this week. 52 add up. Here are three of the eight that don’t.',
       steps: [
         { count: 60, title: 'finish', body: 'Time on site, travel and the quote are picked up from the systems you already use.' },
-        { count: 57, title: 'add up', body: 'Each one is costed and set beside its quote, while you can still do something about it.' },
-        { count: 3, title: 'need you', body: 'Something looks off, so they wait for someone who knows the job.' },
+        { count: 52, title: 'add up', body: 'Each one is costed and set beside its quote, while you can still do something about it.' },
+        { count: 8, title: 'need you', body: 'Something looks off, so they wait for someone who knows the job.' },
       ],
       queue: [
         {
@@ -223,16 +225,17 @@ export const examples = {
           ],
         },
       ],
-      done: { title: 'All 60 costed. You looked at three.', body: 'You know which ones made money, and what to quote differently next time.' },
+      done: { title: 'You get the idea.', body: 'The other five wait in the same place. You can see which jobs made money, and what to quote differently next time.' },
     },
     {
       id: 'requests',
       tab: 'Requests',
       intro: 'Say 90 requests come in this week, by email, phone and web form.',
+      short: 'Say 90 requests come in this week. 78 go to the right person. Here are three of the twelve it wasn’t sure about.',
       steps: [
         { count: 90, title: 'come in', body: 'Emails, voicemails and forms are all read the same way, as they arrive.' },
-        { count: 87, title: 'go to the right person', body: 'Each one is checked against your records and arrives with a short summary.' },
-        { count: 3, title: 'need you', body: 'It isn’t sure what to do with these, so it asks.' },
+        { count: 78, title: 'go to the right person', body: 'Each one is checked against your records and arrives with a short summary.' },
+        { count: 12, title: 'need you', body: 'It isn’t sure what to do with these, so it asks.' },
       ],
       queue: [
         {
@@ -272,7 +275,7 @@ export const examples = {
           ],
         },
       ],
-      done: { title: 'All 90 sorted. You looked at three.', body: 'Nobody spent the morning reading the inbox.' },
+      done: { title: 'You get the idea.', body: 'The other nine wait in the same place. Nobody had to read all ninety to find them.' },
     },
   ],
 };
@@ -352,6 +355,7 @@ export const options = {
   },
 };
 
+// The three steps. The home page shows the names, times, prices and one line each. /pricing/ shows all of it.
 export const engage = {
   heading: 'Three steps, each with a fixed price',
   intro: 'Start small, prove the saving, then let us run it. Prices are in New Zealand dollars.',
@@ -393,6 +397,7 @@ export const engage = {
       note: 'Twelve-month term, renewing annually. Plus running costs such as AI usage and hosting, passed on at cost and capped by spending limits you agree. Any licences are set out in your statement of work.',
     },
   ],
+  more: 'What you get, and what it’s costing you now',
   aside: 'Already know exactly what you want automated? Skip the Check. One call, then a fixed Sprint quote.',
 };
 
@@ -420,12 +425,12 @@ export const papers = {
     key: 'Orange is what we’d automate. Approving stays with you.',
     figures: [
       { label: 'Your team’s time now', value: '20 hours a week' },
-      { label: 'After', value: 'About 3' },
+      { label: 'After', value: 'About 5' },
       { label: 'What it costs you a year', value: '$50,600' },
       { label: 'Fixed price to build it', value: '$22,500' },
       { label: 'Then to run it', value: '$800 a month' },
     ],
-    verdict: 'Worth doing? Yes. It pays for itself in about eight months.',
+    verdict: 'Worth doing? Yes. It pays for itself in about ten months.',
   },
   map: {
     when: 'Before it goes live',
@@ -443,14 +448,14 @@ export const papers = {
     what: 'What ran, what we fixed and what it saved.',
     from: 'DreamLogic',
     to: 'Example Joinery',
-    subject: 'March: 74 hours back',
-    ran: { total: 174, matched: 161, stopped: 13 },
+    subject: 'March: 65 hours back',
+    ran: { total: 174, matched: 148, stopped: 26 },
     parts: [
-      { label: 'What ran', body: '174 invoices. 161 matched and 13 needed you.' },
-      { label: 'What we fixed', body: 'Example Timber changed its layout on the 12th. We noticed at 7.10 am and had it right by 9.30. Nothing was missed.' },
+      { label: 'What ran', body: '174 invoices. 148 matched and 26 needed you.' },
+      { label: 'What we fixed', body: 'Example Timber changed its layout on the 12th. Its invoices stopped and waited, and we had it reading them again the next day.' },
       { label: 'What we changed', body: 'You asked to let fixings through at up to 8% over. Done on the 20th.' },
       { label: 'Running costs', body: '$46 for AI and hosting. Your limit is $120.' },
-      { label: 'Worth a look', body: 'Nine of the 13 were one supplier, and all nine were price differences. It may be time for a new price list.' },
+      { label: 'Worth a look', body: 'Fourteen of the 26 were one supplier, and nearly all of those were price differences. It may be time for a new price list.' },
     ],
   },
 };
@@ -492,6 +497,14 @@ export const questions = {
       a: 'It’s a fair thing to ask. Every job has a plain-English guide, and every change is reviewed and recorded, so nothing lives in one person’s head. It also means you always deal with the people who build it.',
     },
   ],
+};
+
+// The /pricing/ page. Its sections use `engage`, `papers`, `cost`, `options` and `questions`.
+export const pricing = {
+  title: 'Pricing',
+  description: 'What DreamLogic charges, what you get for it, and how to work out whether a job is worth automating.',
+  lead: 'Start small, prove the saving, then let us run it. The ranges depend on the size of the job, and you get a fixed quote before you commit to anything. Prices are in New Zealand dollars.',
+  end: { heading: 'Not sure it’s worth it?', body: 'Tell us the job and we’ll give you a straight answer. The first call’s free.' },
 };
 
 // For procurement and IT teams. The home page shows `intro` and `short`; /security/ shows all the groups.
@@ -570,6 +583,7 @@ export const about = {
     'Between us we’ve spent nearly 50 years designing and running systems, many of them behind essential services, the kind that aren’t allowed to fall over. We bring that same care to every automation, whatever the size of the business. We’ve both run our own businesses too.',
     'We run DreamLogic on the same AI and automation we build for our customers, from timesheets to finance reporting. It saves each of us hours every week.',
   ],
+  moreLabel: 'More about us',
   // Set large, between the two halves.
   statement: 'If it isn’t good enough for us, it isn’t good enough for you.',
   more: [
@@ -591,13 +605,6 @@ export const contact = {
   write: 'Rather write? We come back within one business day.',
   emailSubject: 'First call',
   copy: { label: 'Copy address', done: 'Copied' },
-  // The last line on the page. It counts how long the page has been open, in the visitor's browser, and compares it
-  // with keying in the forty invoices by hand at the eight minutes each in the sample findings.
-  clock: {
-    early: 'You’ve been here {time}. Keying in one of those invoices by hand takes about eight, so you’d still be on the first. There are forty.',
-    later: 'You’ve been here {time}. At eight minutes an invoice, that’s {done} keyed in by hand. {left} to go.',
-    over: 'This page has been open for more than five hours. By hand, that’s all forty invoices keyed in. The next forty come in on Monday.',
-  },
   emailBody: 'Business name:\n\nIndustry:\n\nThe job I’d automate first:\n\nRoughly how many people do it:\n\nThe systems involved:\n\nAnything else you’d like help with:\n',
 };
 
@@ -649,7 +656,7 @@ export const footer = {
   links: [
     { href: '/#example', label: 'How it works' },
     { href: '/#real', label: 'Try a real one' },
-    { href: '/#engage', label: 'Pricing' },
+    { href: '/pricing/', label: 'Pricing' },
     { href: '/security/', label: 'Data and security' },
     { href: '/privacy/', label: 'Privacy' },
   ],

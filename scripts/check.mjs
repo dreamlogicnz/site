@@ -15,7 +15,7 @@ for (const f of ['_headers', 'favicon.svg', 'apple-touch-icon.png', 'fonts/outfi
 
 // Every link inside the site has to land on a page, and on a part of it that exists.
 const { jobs } = await import('../src/data/jobs.ts');
-const pages = ['/', '/security/', '/privacy/', ...jobs.map((j) => `/jobs/${j.slug}/`)];
+const pages = ['/', '/pricing/', '/security/', '/privacy/', ...jobs.map((j) => `/jobs/${j.slug}/`)];
 const html = Object.fromEntries(pages.map((p) => [p, read(`dist${p}index.html`)]));
 const idsOn = (p) => new Set([...html[p].matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]));
 const ids = idsOn('/');
@@ -37,13 +37,14 @@ for (const page of pages) {
 const data = readFileSync('src/data/site.ts', 'utf8');
 
 // Each worked example has to add up: everything that comes in either goes through or needs a person.
-const { examples, contact, demo, film, cost, papers } = await import('../src/data/site.ts');
+const { examples, contact, demo, oneJob, cost, papers } = await import('../src/data/site.ts');
 const { reader, pieces } = await import('../src/data/reader.ts');
 for (const ex of examples.items) {
   const [all, through, stopped] = ex.steps.map((s) => s.count);
   if (all !== through + stopped) errors.push(`example "${ex.id}": ${all} is not ${through} + ${stopped}`);
-  if (stopped !== ex.queue.length) errors.push(`example "${ex.id}": says ${stopped} need you but lists ${ex.queue.length}`);
-  if (!ex.done.title.includes(String(all))) errors.push(`example "${ex.id}": the finish line doesn't mention ${all}`);
+  if (stopped <= ex.queue.length) errors.push(`example "${ex.id}": says ${stopped} need you but lists ${ex.queue.length}. It shows three of them, so there should be more`);
+  // Better than one in nine would be better than the best accounts teams manage. Nobody would believe it, and they'd be right.
+  if (stopped / all < 1 / 9) errors.push(`example "${ex.id}": only ${stopped} of ${all} need a person, which is too good to be true`);
 }
 for (const j of jobs) {
   if (j.example && !examples.items.some((ex) => ex.id === j.example)) errors.push(`job "${j.slug}" uses an example that doesn't exist: ${j.example}`);
@@ -54,11 +55,11 @@ const same = (what, a, b) => { if (a !== b) errors.push(`${what}: ${a} and ${b} 
 const invoices = examples.items[0], money = (s) => Math.round(Number(s.replace(/[$,]/g, '')) * 100);
 same('opening and first example, how many come in', demo.of, invoices.steps[0].count);
 same('opening and first example, how many match', demo.matched, invoices.steps[1].count);
-same('opening, reasons listed and invoices stopped', demo.stopped.length, demo.of - demo.matched);
-same('scene and opening, how many match', film.beats[2].count, demo.matched);
-same('scene and opening, how many stop', film.beats[3].count, demo.of - demo.matched);
-if (!film.beats[0].body.includes(String(demo.of))) errors.push(`the scene's first words don't mention ${demo.of} invoices`);
-for (const n of [1, 2, 3, 4]) if (!existsSync(`dist/film/${n}.webp`)) errors.push(`missing dist/film/${n}.webp (run scripts/film-stills.py)`);
+same('opening, reasons and invoices stopped', demo.stopped.reduce((n, why) => n + parseInt(why), 0), demo.of - demo.matched);
+same('pictures and opening, how many match', oneJob.steps[1].count, demo.matched);
+same('pictures and opening, how many stop', oneJob.steps[2].count, demo.of - demo.matched);
+if (!oneJob.intro.includes(String(demo.of))) errors.push(`the words above the pictures don't mention ${demo.of} invoices`);
+for (const x of oneJob.steps) if (!existsSync(`dist/film/${x.picture}.webp`)) errors.push(`missing dist/film/${x.picture}.webp (run scripts/scene-stills.py)`);
 for (const v of demo.invoices) same(`opening, ${v.supplier}'s lines and total`, v.lines.reduce((n, [, m]) => n + money(m), 0), money(v.total));
 const { findings, report } = papers;
 const [people, hours, rate] = cost.inputs.map((i) => i.value);
@@ -66,14 +67,18 @@ const weekly = (findings.steps.reduce((n, s) => n + s.minutes, 0) * findings.per
 same('sample findings and first example, invoices a week', findings.perWeek, invoices.steps[0].count);
 same("sample findings and the calculator's starting hours", weekly, people * hours);
 const figure = (label) => findings.figures.find((f) => f.label === label).value;
-same('sample findings, minutes to key one in, and the last line on the page', findings.steps.find((x) => x.label === 'Key it in').minutes, 8);
 same('sample findings, cost a year', figure('What it costs you a year'), `$${(weekly * cost.weeks * rate).toLocaleString('en-NZ')}`);
 same('sample report, matched and stopped', report.ran.matched + report.ran.stopped, report.ran.total);
 if (!report.parts[0].body.startsWith(`${report.ran.total} invoices. ${report.ran.matched} matched and ${report.ran.stopped} `)) errors.push("sample report: the words don't match the numbers");
-const saved = weekly - Number(figure('After').replace(/\D/g, ''));
+const after = Number(figure('After').replace(/\D/g, ''));
+// What's left: every one approved, and the ones that stop checked and chased as well. The sample mustn't promise less than that.
+const mins = Object.fromEntries(findings.steps.map((x) => [x.label, x.minutes]));
+const left = (demo.of * mins['Approve it'] + (demo.of - demo.matched) * (mins['Check it against the order'] + mins['Chase what’s wrong'])) / 60;
+if (after < left) errors.push(`sample findings: says ${after} hours are left but it's ${left.toFixed(1)}`);
+const saved = weekly - after;
 same('sample report, hours back', report.subject.match(/\d+/)[0], String(Math.round((saved * report.ran.total) / findings.perWeek)));
 const months = (money(figure('Fixed price to build it')) / 100 / (saved * cost.weeks * rate - cost.run * 12)) * 12;
-if (Math.round(months) !== 8 || !findings.verdict.includes('eight months')) errors.push(`sample findings: it pays for itself in ${months.toFixed(1)} months, check the verdict`);
+if (Math.round(months) !== 10 || !findings.verdict.includes('ten months')) errors.push(`sample findings: it pays for itself in ${months.toFixed(1)} months, check the verdict`);
 
 // The message reader: the samples have to fit, and cutting one into pieces mustn't lose any of it.
 for (const m of reader.samples) {

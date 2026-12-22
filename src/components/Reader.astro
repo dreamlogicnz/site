@@ -8,7 +8,7 @@ import { reader as t } from '../data/reader';
   <div class="wrap">
     <h2>{t.heading}</h2>
     <p class="intro">{t.intro}</p>
-    <noscript><p class="cant">{t.cant}</p></noscript>
+    <noscript><p class="cant">{t.cant}</p><p class="where">{t.where}</p></noscript>
     <div class="pair" hidden>
       <form class="message" data-form novalidate>
         <div class="picks" role="group" aria-label={t.choose}>
@@ -24,6 +24,7 @@ import { reader as t } from '../data/reader';
           <button type="submit" class="btn btn-primary" data-go>{t.read}</button>
           <p class="oops" role="alert" data-oops></p>
         </div>
+        <p class="where">{t.where}</p>
       </form>
       <div class="result" data-result>
         <h3>{t.result}</h3>
@@ -34,10 +35,6 @@ import { reader as t } from '../data/reader';
       </div>
     </div>
     <p class="but">{t.but}</p>
-    <div class="where">
-      <h3>{t.where.heading}</h3>
-      <p>{t.where.body}</p>
-    </div>
     <p class="sr-only" role="status" data-status></p>
   </div>
 </section>
@@ -210,8 +207,6 @@ import { reader as t } from '../data/reader';
   dl :global(.careful), dl :global(.urgent) { background: linear-gradient(var(--orange), var(--orange)) 0 50% / 3px calc(100% - 1.6rem) no-repeat; margin-left: -1.25rem; padding-left: 1.25rem; }
   .foot { min-height: 1.6rem; margin: 0; padding: 0.95rem 1.25rem; color: var(--ink-2); box-sizing: content-box; }
 
-  .but { margin-top: clamp(2.25rem, 5vw, 3.25rem); max-width: 44rem; font-size: var(--step-2); font-weight: 300; line-height: 1.3; letter-spacing: -0.015em; text-wrap: balance; }
-  .where { margin-top: 2rem; padding-top: 1.1rem; border-top: 1px solid var(--line); color: var(--ink-2); }
-  .where h3 { color: var(--ink); font-size: var(--step-0); font-weight: 600; letter-spacing: 0; line-height: 1.4; }
-  .where p { margin-top: 0.3rem; max-width: 46rem; }
+  .but { margin-top: clamp(2rem, 4vw, 2.75rem); max-width: 44rem; font-size: var(--step-2); font-weight: 300; line-height: 1.3; letter-spacing: -0.015em; text-wrap: balance; }
+  .where { margin-top: 1.1rem; max-width: 34rem; color: var(--ink-2); font-size: 0.95rem; }
 </style>
