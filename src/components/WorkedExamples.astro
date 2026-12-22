@@ -3,18 +3,24 @@
 // The visitor picks a job, sees where everything goes (left), then deals with the three that stopped (right).
 // Words and numbers come from `examples` in src/data/site.ts.
 // Nothing here is sent or stored. Without JavaScript the first example shows in full, with no buttons.
+// only: show a single example with no tabs, for the job pages.
 import { examples } from '../data/site';
-const { items, choose, queueTitle, again, note } = examples;
+interface Props { only?: string }
+const { only } = Astro.props;
+const { choose, queueTitle, again, note } = examples;
+const items = only ? examples.items.filter((ex) => ex.id === only) : examples.items;
 ---
 <div class="exs" data-examples>
-  <div class="tabs" role="tablist" aria-label={choose}>
-    {items.map((ex, i) => (
-      <button type="button" role="tab" id={`tab-${ex.id}`} aria-controls={`ex-${ex.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>{ex.tab}</button>
-    ))}
-  </div>
+  {!only && (
+    <div class="tabs" role="tablist" aria-label={choose}>
+      {items.map((ex, i) => (
+        <button type="button" role="tab" id={`tab-${ex.id}`} aria-controls={`ex-${ex.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>{ex.tab}</button>
+      ))}
+    </div>
+  )}
 
   {items.map((ex, i) => (
-    <div class="ex" role="tabpanel" id={`ex-${ex.id}`} aria-labelledby={`tab-${ex.id}`} hidden={i > 0}>
+    <div class="ex" id={`ex-${ex.id}`} hidden={i > 0} {...(only ? {} : { role: 'tabpanel', 'aria-labelledby': `tab-${ex.id}` })}>
       <div>
         <p class="say">{ex.intro}</p>
         <ol class="counts" data-draw>
@@ -86,7 +92,7 @@ const { items, choose, queueTitle, again, note } = examples;
       }
     };
     for (const tab of tabs) tab.addEventListener('click', () => pick(tab));
-    root.querySelector('[role="tablist"]')!.addEventListener('keydown', (e) => {
+    root.querySelector('[role="tablist"]')?.addEventListener('keydown', (e) => {
       const key = (e as KeyboardEvent).key;
       const at = tabs.indexOf(document.activeElement as HTMLButtonElement);
       const to = { ArrowRight: (at + 1) % tabs.length, ArrowLeft: (at + tabs.length - 1) % tabs.length, Home: 0, End: tabs.length - 1 }[key];
@@ -95,7 +101,7 @@ const { items, choose, queueTitle, again, note } = examples;
       pick(tabs[to]);
       tabs[to].focus();
     });
-    // "See it work" links elsewhere on the page open the right example on the way down.
+    // Links elsewhere on the page can open a particular example on the way down.
     document.addEventListener('click', (e) => {
       const id = (e.target as HTMLElement).closest<HTMLElement>('[data-example]')?.dataset.example;
       const tab = id && document.getElementById(`tab-${id}`);

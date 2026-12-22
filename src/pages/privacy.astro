@@ -1,19 +1,19 @@
 ---
 import Base from '../layouts/Base.astro';
-import Logo from '../components/Logo.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
 import { site, privacy, mailto } from '../data/site';
-const year = new Date().getFullYear();
 ---
 <Base title={`${privacy.title} | ${site.name}`} description={`How ${site.name} handles personal information.`}>
-  <header class="ph">
+  <header class="dark top">
+    <SiteHeader />
     <div class="wrap">
-      <a href="/" class="home" aria-label={`${site.name} home`}><Logo animated size={56} wordRem={2.4} /></a>
+      <h1>{privacy.title}</h1>
+      <p class="lead">{privacy.intro}</p>
     </div>
   </header>
   <main id="main" class="pp">
     <div class="wrap">
-      <h1>{privacy.title}</h1>
-      <p class="lead">{privacy.intro}</p>
       {privacy.sections.map((sec) => (
         <section>
           <h2>{sec.heading}</h2>
@@ -27,21 +27,19 @@ const year = new Date().getFullYear();
       <p class="updated">Last updated {privacy.updated}.</p>
     </div>
   </main>
-  <footer class="pf">
-    <div class="wrap"><a href="/">Back to the home page</a><span>© {year} {site.name}</span></div>
-  </footer>
+  <SiteFooter />
 </Base>
+
 <style>
-  .ph { background: var(--navy); padding-block: 1.25rem; }
-  .ph .home { color: #fff; text-decoration: none; }
+  .top { padding-bottom: clamp(2.5rem, 6vw, 4rem); }
+  .top .wrap:last-child { padding-top: clamp(1rem, 3vw, 2rem); }
+  h1 { font-size: clamp(2.4rem, 1.5rem + 3.7vw, 4.25rem); font-weight: 300; letter-spacing: -0.035em; line-height: 1.05; }
+  .lead { margin-top: 1.25rem; max-width: 37rem; font-size: var(--step-1); font-weight: 300; line-height: 1.55; color: var(--mist); }
   .pp { padding-block: clamp(2.5rem, 6vw, 4.5rem); }
-  .pp .wrap { max-width: 44rem; }
-  h1 { font-size: var(--step-3); line-height: 1.1; }
-  .lead { margin-top: 1rem; font-size: var(--step-1); font-weight: 300; color: var(--ink-2); }
-  section { margin-top: 2.25rem; }
-  h2 { font-size: var(--step-1); font-weight: 600; }
-  section p { margin-top: 0.75rem; color: var(--ink-2); }
-  .updated { margin-top: 2.5rem; font-size: 0.9rem; color: var(--ink-2); }
-  .pf { border-top: 1px solid var(--line); }
-  .pf .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; padding-block: 1.5rem; font-size: 0.9rem; color: var(--ink-2); }
+  .pp section { max-width: 42rem; }
+  .pp section + section { margin-top: 2.25rem; }
+  h2 { font-size: var(--step-2); font-weight: 600; }
+  .pp p { margin-top: 0.75rem; }
+  .pp a { text-underline-offset: 4px; }
+  .updated { margin-top: 2.5rem; color: var(--ink-2); font-size: 0.95rem; }
 </style>

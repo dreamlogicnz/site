@@ -1,12 +1,13 @@
 ---
 import '../styles/global.css';
-import { site, hero, engage, banner } from '../data/site';
+import { site, hero, engage, banner, copied } from '../data/site';
 
-interface Props { title?: string; description?: string }
-const { title = site.title, description = site.description } = Astro.props;
+// image: the name of a picture in public/share/, shown when a link to the page is shared.
+interface Props { title?: string; description?: string; image?: string; imageAlt?: string }
+const { title = site.title, description = site.description, image = 'home', imageAlt = hero.heading } = Astro.props;
 // Link previews already show the site's name, so the home page leads with the headline.
 const shareTitle = title === site.title ? hero.heading : title;
-const shareImage = new URL('/link-preview.jpg', site.url);
+const shareImage = new URL(`/share/${image}.jpg`, site.url);
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -54,7 +55,7 @@ const jsonLd = {
     <meta property="og:image" content={shareImage} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content={`${site.name}. ${hero.heading}`} />
+    <meta property="og:image:alt" content={`${site.name}. ${imageAlt}`} />
     <meta name="twitter:card" content="summary_large_image" />
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
   </head>
@@ -62,5 +63,7 @@ const jsonLd = {
     <a class="skip" href="#main">Skip to content</a>
     {banner && <p class="banner">{banner}</p>}
     <slot />
+    <template data-noted><p class="noted" role="status">{copied}</p></template>
+    <script>import '../scripts/page';</script>
   </body>
 </html>

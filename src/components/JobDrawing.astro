@@ -1,0 +1,128 @@
+---
+// One line drawing per job. Grey is what's there today; orange is the part that runs on its own, or the
+// one thing that needs a person. Colours come from the --d-* variables, so the same drawing works on
+// light panels and on the navy top of a job page.
+interface Props { kind: 'retype' | 'match' | 'cost' | 'sort' | 'report' | 'live'; dark?: boolean }
+const { kind, dark = false } = Astro.props;
+---
+<svg class:list={['jd', { 'on-navy': dark }]} viewBox="0 0 200 120" aria-hidden="true" data-draw>
+  {kind === 'retype' && (
+    <>
+      <path class="hot draw" pathLength="1" d="M52 60H88" />
+      <path class="hot draw late" pathLength="1" d="M88 60C118 60 112 19 144 19" />
+      <path class="hot draw late" pathLength="1" d="M88 60H144" />
+      <path class="hot draw late" pathLength="1" d="M88 60C118 60 112 101 144 101" />
+      <rect class="box" x="8" y="28" width="44" height="64" rx="3" />
+      <path class="txt" d="M17 43H43M17 55H37M17 67H43M17 79H31" />
+      <rect class="box" x="144" y="4" width="48" height="30" rx="3" /><path class="txt" d="M153 14H183M153 24H171" />
+      <rect class="box" x="144" y="45" width="48" height="30" rx="3" /><path class="txt" d="M153 55H183M153 65H177" />
+      <rect class="box" x="144" y="86" width="48" height="30" rx="3" /><path class="txt" d="M153 96H183M153 106H167" />
+    </>
+  )}
+  {kind === 'match' && (
+    <>
+      <path class="hot draw" pathLength="1" d="M66 14C104 14 96 38 134 38" />
+      <path class="hot draw" pathLength="1" d="M58 38C100 38 100 14 142 14" />
+      <path class="hot draw late" pathLength="1" d="M70 62H130" />
+      <path class="hot draw late" pathLength="1" d="M62 110C104 110 96 86 138 86" />
+      <path class="miss" d="M54 86H88" />
+      <circle class="ring" cx="96" cy="86" r="6" />
+      <path class="bar" d="M12 14H60M12 38H52M12 62H64M12 86H48M12 110H56" />
+      <path class="bar" d="M188 14H148M188 38H140M188 62H136M188 86H144" />
+    </>
+  )}
+  {kind === 'cost' && (
+    <>
+      <path class="base" d="M10 112H190" />
+      {[[22, 26, 18, 12], [66, 22, 26, 14], [110, 34, 24, 18], [154, 20, 14, 10]].map(([x, a, b, c]) => (
+        <g>
+          <rect class="s1" x={x} y={112 - a} width="26" height={a} />
+          <rect class="s2" x={x} y={112 - a - b} width="26" height={b} />
+          <rect class="s3" x={x} y={112 - a - b - c} width="26" height={c} />
+        </g>
+      ))}
+      <rect class="over grow" x="110" y="18" width="26" height="18" />
+      <path class="quote" d="M16 50H54M60 44H98M104 36H142M148 58H186" />
+    </>
+  )}
+  {kind === 'sort' && (
+    <>
+      <path class="soft" d="M44 18C74 18 70 60 92 60M44 102C74 102 70 60 92 60M92 60C122 60 114 60 146 60M92 60C122 60 114 101 146 101" />
+      <path class="hot draw" pathLength="1" d="M46 60H92" />
+      <path class="hot draw late" pathLength="1" d="M92 60C122 60 114 19 146 19" />
+      <rect class="box" x="8" y="6" width="36" height="24" rx="2" /><path class="ink" d="M9 8L26 20L43 8" />
+      <path class="box" d="M12 48H42a4 4 0 0 1 4 4V66a4 4 0 0 1-4 4H26L18 77V70H12a4 4 0 0 1-4-4V52a4 4 0 0 1 4-4Z" /><path class="txt" d="M17 57H37M17 63H29" />
+      <rect class="box" x="8" y="88" width="36" height="28" rx="2" /><path class="txt" d="M15 97H37M15 107H29" />
+      <circle class="node" cx="92" cy="60" r="7" />
+      <path class="ink" d="M148 8V28H192V8M148 50V70H192V50M148 91V111H192V91" />
+      <circle class="dot pop" cx="170" cy="18" r="5" />
+    </>
+  )}
+  {kind === 'report' && (
+    <>
+      <path class="hot draw" pathLength="1" d="M40 22C78 22 78 46 114 46" />
+      <path class="hot draw" pathLength="1" d="M68 60H114" />
+      <path class="hot draw" pathLength="1" d="M40 98C78 98 78 74 114 74" />
+      <rect class="box" x="8" y="6" width="32" height="34" rx="2" /><path class="txt" d="M15 16H33M15 24H27M15 32H33" />
+      <rect class="box" x="36" y="44" width="32" height="32" rx="2" /><path class="txt" d="M43 54H61M43 66H55" />
+      <rect class="box" x="8" y="80" width="32" height="34" rx="2" /><path class="txt" d="M15 90H33M15 98H33M15 106H25" />
+      <rect class="box" x="114" y="4" width="76" height="112" rx="3" />
+      <path class="ink thick" d="M126 20H164" />
+      <path class="txt" d="M126 34H178M126 42H170" />
+      <path class="bars" d="M131 86V72M145 86V62M159 86V68M173 86V54" />
+      <path class="txt" d="M126 98H178M126 106H160" />
+    </>
+  )}
+  {kind === 'live' && (
+    <>
+      <path class="quote" d="M8 44H192" />
+      <path class="ink draw" pathLength="1" d="M8 92C22 70 30 98 44 84S62 66 76 80S96 96 108 76S122 52 132 44" />
+      <path class="hot draw late" pathLength="1" d="M132 44C142 34 146 26 160 24" />
+      <circle class="node" cx="132" cy="44" r="5" />
+      <circle class="dot pop" cx="174" cy="24" r="14" />
+      <path class="tick pop" d="M167.5 24.5L172 29L181 19.5" />
+      <path class="base" d="M8 112H192M30 112V106M64 112V106M98 112V106M132 112V106M166 112V106" />
+    </>
+  )}
+</svg>
+
+<style>
+  .jd { --d-ink: var(--steel); --d-soft: var(--slate); --d-fill: var(--paper); --d-pale: var(--mist); display: block; width: 100%; height: auto; overflow: visible; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .jd.on-navy { --d-ink: var(--slate); --d-soft: var(--steel); --d-fill: var(--navy); --d-pale: var(--steel); }
+  .box { fill: var(--d-fill); stroke: var(--d-ink); stroke-width: 2; }
+  .txt { stroke: var(--d-soft); stroke-width: 3; }
+  .ink { stroke: var(--d-ink); stroke-width: 2; }
+  .thick { stroke-width: 4; }
+  .soft { stroke: var(--d-soft); stroke-width: 2; }
+  .bar { stroke: var(--d-ink); stroke-width: 11; stroke-linecap: butt; }
+  .base { stroke: var(--d-soft); stroke-width: 2; }
+  .hot { stroke: var(--orange); stroke-width: 3.5; }
+  .miss { stroke: var(--d-soft); stroke-width: 2; stroke-dasharray: 1 6; }
+  .ring { stroke: var(--orange); stroke-width: 3.5; fill: var(--d-fill); }
+  .node { fill: var(--d-fill); stroke: var(--d-ink); stroke-width: 2.5; }
+  .dot { fill: var(--orange); }
+  .tick { stroke: var(--navy); stroke-width: 3; }
+  .s1 { fill: var(--d-ink); }
+  .s2 { fill: var(--d-soft); }
+  .s3 { fill: var(--d-pale); }
+  .on-navy .s1 { fill: var(--slate); }
+  .on-navy .s2 { fill: color-mix(in srgb, var(--slate), var(--steel)); }
+  .on-navy .s3 { fill: var(--steel); }
+  .over { fill: var(--orange); }
+  .quote { stroke: var(--d-ink); stroke-width: 2; stroke-dasharray: 5 6; stroke-linecap: butt; }
+  .bars { stroke: var(--orange); stroke-width: 8; stroke-linecap: butt; }
+
+  /* The orange part waits until the drawing is on screen, then draws itself once. */
+  .draw { stroke-dasharray: 1; }
+  .wait .draw { stroke-dashoffset: 1; }
+  .wait :is(.hot, .ink.draw), .wait .pop { opacity: 0; }
+  .wait .grow { scale: 1 0; }
+  .grow { transform-origin: 0 36px; }
+  .play .draw { animation: jd-draw 0.7s cubic-bezier(0.6, 0, 0.2, 1) 0.15s backwards; }
+  .play .draw.late { animation-delay: 0.6s; animation-duration: 0.6s; }
+  .play .pop { animation: jd-pop 0.3s 1.1s backwards; }
+  .play .grow { animation: jd-grow 0.5s 0.3s backwards; }
+  @keyframes jd-draw { from { stroke-dashoffset: 1; opacity: 0; } 5% { opacity: 1; } }
+  @keyframes jd-pop { from { opacity: 0; } }
+  @keyframes jd-grow { from { scale: 1 0; } }
+</style>
