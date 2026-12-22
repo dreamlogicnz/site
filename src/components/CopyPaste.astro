@@ -360,7 +360,7 @@ const fields = ['supplier', 'number', 'date', 'total'] as const;
             pile.dataset.left = '4'; press('hand'); set('hand', 'run');
             return;
           }
-          // Played by itself, it gives up part way through the second invoice. Chosen, it keeps going.
+          // Played by itself, it gives up part way through the first invoice. Chosen, it keeps going.
           setTimeout(() => { if (alive(id)) ready(); }, 700);
           if (await byHand(id, chosen ? Infinity : 3)) await start('auto', false);
         } else if (still) finish();

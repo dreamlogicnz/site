@@ -503,6 +503,7 @@ export const questions = {
 export const pricing = {
   title: 'Pricing',
   description: 'What DreamLogic charges, what you get for it, and how to work out whether a job is worth automating.',
+  lead: 'Start small, prove the saving, then let us run it. The ranges depend on the size of the job, and you get a fixed quote before you commit to anything. Prices are in New Zealand dollars.',
   end: { heading: 'Not sure it’s worth it?', body: 'Tell us the job and we’ll give you a straight answer. The first call’s free.' },
 };
 
