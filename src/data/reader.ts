@@ -6,6 +6,7 @@ export const reader = {
   most: 1000,
   heading: 'This one’s real',
   intro: 'Everything above is a made-up example. This isn’t. Pick a message, change it, or write the messiest one you can think of, and an AI will read it while you wait.',
+  cant: 'It needs JavaScript, which is turned off in this browser.',
   label: 'The message',
   choose: 'Messages to try',
   own: 'Write your own',

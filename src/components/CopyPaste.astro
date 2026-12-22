@@ -453,7 +453,8 @@ const fields = ['supplier', 'number', 'date', 'total'] as const;
   /* Which act is on */
   [data-mode='hand'] :is(.line, .list, .tray), [data-mode='auto'] :is(.form, .cursor) { opacity: 0; }
   [data-phase='done'] .pile { opacity: 0; }
-  [data-fly] .pile { visibility: hidden; }
+  /* Gone, not just out of sight, so it doesn't fade out a second time when the paper has landed. */
+  [data-fly] .pile { opacity: 0; transition: none; }
   [data-fly][data-phase='run'] .line { opacity: 0; }
   [data-mode='auto'][data-phase='run'] .tray { opacity: 0; }
   [data-mode='auto'][data-phase='run'] .stopped li { opacity: 0; translate: 0 0.5em; }

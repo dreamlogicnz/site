@@ -1,14 +1,15 @@
 ---
 // "This one's real": the visitor's message is read by an AI while they wait. Words and samples come from
 // src/data/reader.ts, and the reading happens in src/worker.ts. The answer points at numbered pieces of the
-// message, so the page can show which words led to what. Needs JavaScript, so without it the section stays away.
+// message, so the page can show which words led to what. Without JavaScript it says it can't, and explains the rest.
 import { reader as t } from '../data/reader';
 ---
-<section id="real" class="sec real screen-only" data-reader hidden>
+<section id="real" class="sec real screen-only" data-reader>
   <div class="wrap">
     <h2>{t.heading}</h2>
     <p class="intro">{t.intro}</p>
-    <div class="pair">
+    <noscript><p class="cant">{t.cant}</p></noscript>
+    <div class="pair" hidden>
       <form class="message" data-form novalidate>
         <div class="picks" role="group" aria-label={t.choose}>
           {t.samples.map((s, i) => <button type="button" data-pick={i} aria-pressed={i === 0 ? 'true' : 'false'}>{s.label}</button>)}
@@ -40,7 +41,7 @@ import { reader as t } from '../data/reader';
     <p class="sr-only" role="status" data-status></p>
   </div>
 </section>
-<script is:inline>document.currentScript.previousElementSibling.hidden = false;</script>
+<script is:inline>document.currentScript.previousElementSibling.querySelector('.pair').hidden = false;</script>
 
 <script>
   import { reader as t, pieces } from '../data/reader';
@@ -149,8 +150,10 @@ import { reader as t } from '../data/reader';
 </script>
 
 <style>
-  .pair { display: grid; gap: 2rem; margin-top: clamp(2rem, 5vw, 3rem); }
-  @media (width >= 60rem) { .pair { grid-template-columns: 1fr 1fr; gap: 3.5rem; align-items: start; } }
+  .cant { margin-top: 1.5rem; padding-left: 0.9rem; border-left: 3px solid var(--orange); }
+  .pair[hidden] { display: none; }
+  .pair:not([hidden]) { display: grid; gap: 2rem; margin-top: clamp(2rem, 5vw, 3rem); }
+  @media (width >= 60rem) { .pair:not([hidden]) { grid-template-columns: 1fr 1fr; gap: 3.5rem; align-items: start; } }
 
   .picks { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
   .picks button { min-height: 2.75rem; padding: 0.4rem 1rem; border: 1px solid var(--slate); border-radius: 0.4rem; background: none; color: var(--ink-2); font: 500 1rem/1.2 var(--font); cursor: pointer; transition: background-color 0.15s, color 0.15s; }
