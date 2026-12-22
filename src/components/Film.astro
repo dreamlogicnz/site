@@ -69,9 +69,9 @@ const [first, ...rest] = film.beats;
 
     const open = async () => {
       let paper: Paper;
-      const [{ Paper: Make }, { all, gateAt, tally, reasons, AT, CUES }] = await Promise.all([import('../scripts/paper'), import('../scripts/film'), ...[300, 400, 600].map((w) => document.fonts.load(`${w} 40px Outfit`))]);
+      const [{ Paper: Make }, { all, gateAt, tally, reasons, AT, CUES }] = await Promise.all([import('../scripts/paper'), import('../scripts/film')]);
       const stuck = () => film.classList.remove('live'); // back to the still pictures
-      try { paper = new Make(canvas, frame.offsetWidth < 700 ? 1 : 1.25); } catch { return stuck(); }
+      try { paper = await Make.make(canvas, (spots[0] as HTMLElement).offsetHeight || 300); } catch { return stuck(); }
       canvas.addEventListener('webglcontextlost', stuck);
 
       let stage: Stage, unit = 1, now = -9, clock = 0, stir = 1, last = 0, touched = 0, seen = false, going = false, slow = 0, dirty = true;
@@ -138,6 +138,7 @@ const [first, ...rest] = film.beats;
   .words { display: grid; gap: 2.5rem 3rem; padding-block: clamp(3rem, 8vw, 6rem); }
   .beat img { width: 100%; height: auto; margin-bottom: 1.25rem; }
   .big { font-size: 1.6em; }
+  @media (40rem <= width < 60rem) { .words { grid-template-columns: 1fr 1fr; } }
   @media (width >= 60rem) {
     .words { grid-template-columns: repeat(3, 1fr); }
     .beat:first-child { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 3rem; }

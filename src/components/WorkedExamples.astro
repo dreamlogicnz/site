@@ -166,6 +166,7 @@ const items = only ? examples.items.filter((ex) => ex.id === only) : examples.it
   .after p + p { margin-top: 0.75rem; max-width: 27rem; color: var(--ink-2); }
   :global(.filmed) .after { display: block; }
   :global(.filmed) .repeat { display: none; }
+  @media print { :global(.filmed) .after { display: none; } :global(.filmed) .repeat { display: block; } }
 
   /* Where it all goes: the same orange line as the hero, with the last stop left open. */
   .counts { display: grid; gap: 2rem; margin: 1.5rem 0 0; padding: 0; list-style: none; }

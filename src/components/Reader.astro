@@ -4,7 +4,7 @@
 // message, so the page can show which words led to what. Needs JavaScript, so without it the section stays away.
 import { reader as t } from '../data/reader';
 ---
-<section id="real" class="sec real" data-reader hidden>
+<section id="real" class="sec real screen-only" data-reader hidden>
   <div class="wrap">
     <h2>{t.heading}</h2>
     <p class="intro">{t.intro}</p>
@@ -130,7 +130,7 @@ import { reader as t } from '../data/reader';
     try {
       const answer = await fetch('/api/read', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message }) });
       const body = await answer.json();
-      if (answer.ok) reading = body; else if (body.error in t.errors) error = body.error;
+      if (answer.ok) reading = body; else if (Object.hasOwn(t.errors, body.error)) error = body.error;
     } catch { /* it says "try again" */ }
     if (mine !== turn) return;
     if (!reading) { clear(); oops.textContent = t.errors[error]; to('write'); return; }

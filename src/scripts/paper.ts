@@ -148,27 +148,28 @@ const SUPPLIERS = ['Timber', 'Fixings', 'Electrical', 'Freight', 'Glass', 'Hire'
 export const STOPPED = 8; // art 8, 9 and 10, in the same order as `demo.stopped` in src/data/site.ts
 // Where the ring goes on each: middle (across, up) then how wide and how tall.
 const RINGS = [0.445, 0.585, 0.118, 0.036, 0.752, 0.268, 0.142, 0.044, 0.767, 0.664, 0.135, 0.036];
-let printed: { k: number; c: HTMLCanvasElement } | undefined;
-function print(k: number): HTMLCanvasElement {
-  if (printed?.k === k) return printed.c;
-  const W = 512, H = 724, c = document.createElement('canvas');
-  c.width = W * 4 * k; c.height = H * 3 * k;
+const W = 512, H = 724; // the size they're drawn at, before k
+// Prints one after another on the same little canvas, and stops for each to be collected.
+function* print(k: number): Generator<{ i: number; c: HTMLCanvasElement }> {
+  const c = document.createElement('canvas');
+  c.width = Math.round(W * k); c.height = Math.round(H * k);
   const g = c.getContext('2d')!, navy = '#16212a', grey = '#4a5a65', slate = '#9fb4c2', mist = '#c9d4dc', line = '#dfe5e9';
-  g.scale(k, k);
+  g.scale(c.width / W, c.height / H);
   const type = (s: string, x: number, y: number, size: number, weight = 400, fill = navy, align: CanvasTextAlign = 'left') => { g.font = `${weight} ${size}px Outfit, Arial, sans-serif`; g.fillStyle = fill; g.textAlign = align; g.fillText(s, x, y); };
   const box = (x: number, y: number, w: number, h: number, fill: string) => { g.fillStyle = fill; g.fillRect(x, y, w, h); };
-  const cell = (i: number, fill = '#fdfefe') => { g.save(); g.translate((i % 4) * W, Math.floor(i / 4) * H); g.beginPath(); g.rect(0, 0, W, H); g.clip(); box(0, 0, W, H, fill); };
+  const blank = (fill = '#fdfefe') => box(0, 0, W, H, fill);
   const foot = (x = 44) => { for (let r = 0; r < 3; r++) box(x, H - 96 + r * 22, [210, 250, 160][r], 8, line); };
   const totals = ['', '$312.40', '$2,080.00', '$96.60', '$740.00', '$418.50', '$226.80', '$3,150.00'];
-  SUPPLIERS.forEach((s, i) => {
-    cell(i, i === 5 ? '#f4f6f4' : undefined);
+  for (const [i, s] of SUPPLIERS.entries()) {
+    blank(i === 5 ? '#f4f6f4' : undefined);
     if (!i) {
       // The one on top of the pile in the opening. It's laid out like the page's own, so the swap from one to the other doesn't show.
       type('Example Timber', 32, 70, 32.5, 600); type('Invoice', 480, 70, 29.5, 400, grey, 'right'); box(32, 103, 448, 2, line);
       type('Number', 32, 162, 29.5, 400, grey); type('20418', 480, 162, 29.5, 600, navy, 'right'); type('Date', 32, 215, 29.5, 400, grey); type('12 March', 480, 215, 29.5, 600, navy, 'right');
       box(32, 450, 448, 2, line); [['Framing', '$444.00'], ['Decking', '$612.00'], ['Fixings', '$208.00']].forEach(([l, v], r) => { type(l, 32, 502 + r * 50, 29.5, 400, grey); type(v, 480, 502 + r * 50, 29.5, 400, navy, 'right'); }); box(32, 632, 448, 2, line);
       type('Total', 32, 680, 29.5, 400, grey); type('$1,264.00', 480, 680, 33, 600, navy, 'right');
-      return g.restore();
+      yield { i, c };
+      continue;
     }
     const name = `Example ${s}`, right = i % 2 === 1;
     let top = 172;
@@ -191,31 +192,29 @@ function print(k: number): HTMLCanvasElement {
     if (i === 3) { g.strokeStyle = 'rgba(61,85,102,.20)'; for (const [r, w] of [[78, 7], [70, 2]]) { g.lineWidth = w; g.beginPath(); g.arc(388, 560, r, 0.4, 6.1); g.stroke(); } } // somebody's coffee
     if (i === 5) { g.save(); g.translate(326, 660); g.rotate(-0.12); g.strokeStyle = g.fillStyle = 'rgba(61,85,102,.55)'; g.lineWidth = 4; g.strokeRect(-96, -34, 192, 62); g.font = '600 32px Outfit, Arial, sans-serif'; g.textAlign = 'center'; g.fillText('Received', 0, 9); g.restore(); }
     if (i === 6) { g.strokeStyle = navy; g.lineWidth = 3; g.beginPath(); g.moveTo(60, 566); g.bezierCurveTo(90, 520, 110, 610, 140, 560); g.bezierCurveTo(160, 526, 176, 596, 204, 556); g.stroke(); } // a signature
-    g.restore();
-  });
+    yield { i, c };
+  }
   // The three that stop: number, order, lines, total. The sums are right, and match the queue further down the page.
   const stop: [string, string, string, string, [string, string, string][], string][] = [
     ['Example Fixings', '8820', '12 March', '4471', [['Brackets', '60 at $7.40', '$444.00'], ['Screws', '4 at $24.10', '$96.40'], ['Sealant', '8 at $8.50', '$68.00']], '$608.40'],
     ['Example Timber', '20418', '12 March', '4468', [['Framing', '', '$444.00'], ['Decking', '', '$612.00'], ['Fixings', '', '$208.00']], '$1,264.00'],
     ['Example Hire', '0719', '13 March', '', [['Digger', '1 day', '$340.00'], ['Delivery', '', '$78.50']], '$418.50'],
   ];
-  stop.forEach(([name, number, date, order, lines, total], n) => {
-    cell(STOPPED + n);
+  for (const [n, [name, number, date, order, lines, total]] of stop.entries()) {
+    blank();
     type(name, 44, 88, 38, 600); if (n === 0) box(W - 104, 48, 60, 60, '#3d5566'); if (n === 1) type('Invoice', W - 44, 88, 26, 400, grey, 'right'); if (n === 2) box(W - 104, 48, 60, 60, mist);
     box(44, 126, W - 88, 2, line);
     ([['Number', number], ['Date', date], ['Your order', order]] as const).forEach(([l, v], r) => { type(l, 44, 174 + r * 38, 24, 400, grey); if (v) type(v, W - 44, 174 + r * 38, 24, 600, navy, 'right'); else box(W - 44 - 150, 252, 150, 2, slate); });
     lines.forEach(([what, each, sum], r) => { const y = 308 + r * 50; type(what, 44, y, 24, 400); if (each) type(each, 226, y, 22, 400, grey, 'center'); type(sum, W - 44, y, 24, 400, navy, 'right'); box(44, y + 17, W - 88, 1.5, line); });
     type('Total', 44, 540, 28, 400, grey); type(total, W - 44, 540, 34, 600, navy, 'right');
     foot();
-    g.restore();
-  });
-  printed = { k, c };
-  return c;
+    yield { i: STOPPED + n, c };
+  }
 }
 
 export class Paper {
   private gl: WebGL2RenderingContext;
-  private sheets!: WebGLProgram; private solids!: WebGLProgram; private beam!: WebGLProgram; private none!: WebGLVertexArrayObject;
+  private sheets!: WebGLProgram; private solids!: WebGLProgram; private beam!: WebGLProgram; private none!: WebGLVertexArrayObject; private art!: WebGLTexture;
   private vao!: WebGLVertexArrayObject; private inst!: WebGLBuffer; private count = 0; private data = new Float32Array(0);
   private parts: { vao: WebGLVertexArrayObject; n: number; knot: boolean }[] = [];
   private u: Record<string, WebGLUniformLocation | null> = {};
@@ -224,8 +223,32 @@ export class Paper {
   wide = 0.7071; // how wide a sheet is for its height
   fine = 2; // most pixels drawn per CSS pixel; turned down if the machine can't keep up
 
-  // Throws if the browser can't do it, so callers can keep their still version. `k` is how finely to print the invoices.
-  constructor(public canvas: HTMLCanvasElement, k = 1) {
+  // Gets everything ready a little at a time, so nothing else on the page stutters. Throws if the browser can't do
+  // it, so callers can keep their still version. `tallest` is how tall a sheet will get, in CSS pixels.
+  static async make(canvas: HTMLCanvasElement, tallest: number) {
+    const breath = () => new Promise<void>((go) => setTimeout(go, 0));
+    await Promise.all([300, 400, 600].map((w) => document.fonts.load(`${w} 40px Outfit`)));
+    const paper = new Paper(canvas), k = Math.max(0.6, Math.min(1.25, (tallest * Math.min(window.devicePixelRatio || 1, 2) * 1.25) / H));
+    await breath();
+    const { gl } = paper;
+    let started = false;
+    for (const { i, c } of print(k)) {
+      gl.bindTexture(gl.TEXTURE_2D, paper.art);
+      if (!started) { gl.texStorage2D(gl.TEXTURE_2D, Math.floor(Math.log2(Math.max(c.width * 4, c.height * 3))) + 1, gl.RGBA8, c.width * 4, c.height * 3); started = true; }
+      gl.texSubImage2D(gl.TEXTURE_2D, 0, (i % 4) * c.width, Math.floor(i / 4) * c.height, gl.RGBA, gl.UNSIGNED_BYTE, c);
+      await breath();
+    }
+    gl.generateMipmap(gl.TEXTURE_2D);
+    paper.link();
+    // Draw one of everything where nobody can see it. The first time is always the slow one.
+    await breath();
+    canvas.width = canvas.height = 2;
+    paper.draw([sheet({ h: 1, a: 0.01 })], { x: 0, y: 0, z: 0, rx: 0, ry: 0, rz: 0, size: 1, knot: 1, glow: 0.02, a: 0.01 });
+    if (gl.getError() || gl.isContextLost()) throw new Error('graphics');
+    paper.fit();
+    return paper;
+  }
+  private constructor(public canvas: HTMLCanvasElement) {
     const gl = canvas.getContext('webgl2', { alpha: true, antialias: true, premultipliedAlpha: true, powerPreference: 'low-power' });
     if (!gl) throw new Error('no webgl2');
     this.gl = gl;
@@ -233,17 +256,12 @@ export class Paper {
       const p = gl.createProgram()!;
       for (const [t, src] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]] as const) { const s = gl.createShader(t)!; gl.shaderSource(s, src); gl.compileShader(s); gl.attachShader(p, s); }
       gl.linkProgram(p);
-      if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error('shader');
       return p;
     };
     this.sheets = make(SHEET_V, SHEET_F);
     this.solids = make(SOLID_V, SOLID_F);
     this.beam = make(BEAM_V, BEAM_F);
     this.none = gl.createVertexArray()!;
-    for (const n of ['view', 'at', 'spin', 'size', 'glow']) this.u[`b_${n}`] = gl.getUniformLocation(this.beam, n);
-    for (const n of ['view', 'gate', 'through', 'reach', 'art', 'rings', 'wide']) this.u[n] = gl.getUniformLocation(this.sheets, n);
-    for (const n of ['view', 'at', 'spin', 'size', 'colour', 'glow']) this.u[`s_${n}`] = gl.getUniformLocation(this.solids, n);
-
     // One sheet: a grid of little squares, so it can bend.
     const NX = 8, NY = 14, v: number[] = [];
     for (let y = 0; y < NY; y++) for (let x = 0; x < NX; x++) for (const [a, b] of [[0, 0], [1, 0], [1, 1], [0, 0], [1, 1], [0, 1]]) v.push((x + a) / NX, (y + b) / NY);
@@ -259,16 +277,22 @@ export class Paper {
       this.parts.push({ vao, n: s.p.length / 3, knot });
     }
     gl.bindVertexArray(null);
-    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, print(k));
-    gl.generateMipmap(gl.TEXTURE_2D);
+    gl.bindTexture(gl.TEXTURE_2D, this.art = gl.createTexture()!);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
     const af = gl.getExtension('EXT_texture_filter_anisotropic');
     if (af) gl.texParameterf(gl.TEXTURE_2D, af.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, gl.getParameter(af.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
     gl.enable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-    gl.useProgram(this.sheets); gl.uniform4fv(this.u.rings, RINGS);
     canvas.addEventListener('webglcontextlost', () => { this.dead = true; });
     this.fit();
+  }
+  // Asking about a program makes the browser wait for it, so it's left until the printing's done.
+  private link() {
+    const { gl } = this;
+    for (const p of [this.sheets, this.solids, this.beam]) if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error('shader');
+    for (const n of ['view', 'gate', 'through', 'reach', 'art', 'rings', 'wide']) this.u[n] = gl.getUniformLocation(this.sheets, n);
+    for (const n of ['view', 'at', 'spin', 'size', 'colour', 'glow']) this.u[`s_${n}`] = gl.getUniformLocation(this.solids, n);
+    for (const n of ['view', 'at', 'spin', 'size', 'glow']) this.u[`b_${n}`] = gl.getUniformLocation(this.beam, n);
+    gl.useProgram(this.sheets); gl.uniform4fv(this.u.rings, RINGS);
   }
 
   // Phones are short of memory, so hand it back when the scene is over.

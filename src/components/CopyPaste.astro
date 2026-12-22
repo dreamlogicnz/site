@@ -183,14 +183,17 @@ const fields = ['supplier', 'number', 'date', 'total'] as const;
 
     // The paper, made ready while the first act is on so that nothing stutters when it's wanted.
     let paper: Paper | null = null, kit: typeof import('../scripts/paper');
-    const ready = async () => {
+    const setUp = async () => {
       if (paper && !paper.dead) return paper;
       try {
-        [kit] = await Promise.all([import('../scripts/paper'), ...[300, 400, 600].map((w) => document.fonts.load(`${w} 40px Outfit`))]);
-        paper = new kit.Paper($('[data-air]') as HTMLCanvasElement, 1);
+        kit = await import('../scripts/paper');
+        paper = await kit.Paper.make($('[data-air]') as HTMLCanvasElement, inv.offsetHeight);
       } catch { paper = null; }
       return paper;
     };
+    // Only ever one lot being got ready at a time, however often the switch is flicked.
+    let making: Promise<Paper | null> | undefined;
+    const ready = () => (making ??= setUp().finally(() => { making = undefined; }));
     const clearAir = () => {
       delete root.dataset.fly;
       if (!paper || $('[data-air]').hidden) return;
