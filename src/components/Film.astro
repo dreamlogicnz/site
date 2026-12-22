@@ -77,8 +77,9 @@ const [first, ...rest] = film.beats;
       let stage: Stage, unit = 1, now = -9, clock = 0, stir = 1, last = 0, touched = 0, seen = false, going = false, slow = 0, dirty = true;
       const measure = () => {
         paper.fit();
-        stage = { w: paper.w, h: paper.h, room: paper.spot(film.querySelector('[data-room]')!), spots: spots.map((el) => paper.spot(el)) };
+        const f = frame.getBoundingClientRect(), spot = (el: Element) => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2 - f.left - f.width / 2, y: f.top + f.height / 2 - r.top - r.height / 2, w: r.width, h: r.height }; };
         unit = (film.offsetHeight - frame.offsetHeight) / AT.end || 1;
+        stage = { w: paper.w, h: paper.h, room: spot(film.querySelector('[data-room]')!), spots: spots.map(spot), unit, start: 0.04 - (film.getBoundingClientRect().top + window.scrollY) / unit };
         dirty = true;
       };
       const where = () => Math.max(-1, Math.min(AT.end, -film.getBoundingClientRect().top / unit));
@@ -92,7 +93,11 @@ const [first, ...rest] = film.beats;
         stir += ((time - touched < 1800 ? 1 : 0) - stir) * (1 - Math.exp(-dt * 1.6));
         clock += dt * stir;
         if (roomy.matches) {
-          paper.draw(all(now, clock, stage), gateAt(now, stage));
+          // Until the scene takes hold, the paper falls over the whole window and not only the part with the scene in it.
+          const above = Math.max(0, frame.getBoundingClientRect().top), sheets = all(now, clock, stage);
+          canvas.classList.toggle('loose', above > 0);
+          if (above) for (const one of sheets) one.y -= above;
+          paper.draw(sheets, gateAt(now, stage));
           cue(CUES.filter((c) => now >= c).length);
           three.style.opacity = String(reasons(now));
           const n = tally(now) as Record<string, number>;
@@ -111,9 +116,12 @@ const [first, ...rest] = film.beats;
       new IntersectionObserver((es) => { seen = es[es.length - 1].isIntersecting; if (seen) wake(); }).observe(film);
       window.addEventListener('scroll', wake, { passive: true });
     };
-    // Fetched and set up only when somebody is on the way to it.
-    const near = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { near.disconnect(); open(); } }, { rootMargin: '120% 0px' });
-    near.observe(film);
+    // Fetched and set up when somebody starts to scroll, or a little after the page has settled.
+    let opened = false;
+    const once = () => { if (opened) return; opened = true; window.removeEventListener('scroll', once); open(); };
+    window.addEventListener('scroll', once, { passive: true });
+    window.addEventListener('load', () => setTimeout(once, 2500));
+    if (window.scrollY > 0) once();
   }
 </script>
 
@@ -140,8 +148,9 @@ const [first, ...rest] = film.beats;
   @media (height >= 30rem) {
     .live { height: calc(100lvh + 3.9 * 88svh); }
     .live { background: var(--navy); }
-    .live .frame { position: sticky; top: 0; height: 100lvh; overflow: hidden; overflow: clip; background: radial-gradient(ellipse at 75% 25%, #2c3f4d 0%, var(--navy) 65%); }
-    .live canvas { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
+    .live .frame { position: sticky; top: 0; height: 100lvh; overflow: hidden; overflow: clip; background: radial-gradient(ellipse 70% 48% at 66% 48%, #2c3f4d 0%, var(--navy) 100%); }
+    .live canvas { display: block; position: absolute; inset: 0 0 auto; width: 100%; height: 100lvh; pointer-events: none; }
+    .live canvas:global(.loose) { position: fixed; }
     .live .set { position: relative; display: grid; height: 100svh; }
     .live .words { display: grid; grid-template-columns: 1fr; gap: 0; padding: 0; }
     .live .beat { display: block; grid-area: 1 / 1; opacity: 0; translate: 0 0.75rem; transition: opacity 0.3s, translate 0.3s; }

@@ -16,7 +16,8 @@ export const reasons = (s: number) => span(s, AT.forward + 0.34, AT.forward + 0.
 
 export interface Box { x: number; y: number; w: number; h: number }
 // The window, the part of it the paper has to itself, and where the last three end up. All measured from the page.
-export interface Stage { w: number; h: number; room: Box; spots: Box[] }
+// `unit` is one screen of scrolling in pixels, and `start` is where the scene is, in screens, at the top of the page.
+export interface Stage { w: number; h: number; room: Box; spots: Box[]; unit: number; start: number }
 
 export function layout({ room }: Stage) {
   // However many columns give the biggest invoices when all forty are laid out.
@@ -51,8 +52,10 @@ export function pose(i: number, s: number, t: number, st: Stage): Sheet {
     bend: c(6) * 1.6 + Math.sin(t * 0.9 + i) * 0.12, dir: d(7) * 3.14,
   });
   if (s < AT.leave) {
-    const from: Sheet = { ...crowd, x: crowd.x + c(8) * rw * 1.2, y: st.h * mix(0.75, 1.15, d(9)), z: crowd.z + 500 + d(10) * 400, rx: crowd.rx + 2.4 * (d(11) < 0.5 ? -1 : 1), ry: crowd.ry + c(12) * 4, rz: crowd.rz + c(13) * 3, bend: crowd.bend * 1.8 };
-    const a = mix(AT.arrive, 0, i / (OF - 1));
+    // Let go one after another, from above the top of the window. Nothing's in the air until somebody scrolls.
+    const a = mix(Math.max(AT.arrive, st.start), 0, i / (OF - 1));
+    if (s <= a) return { ...crowd, a: 0 };
+    const from: Sheet = { ...crowd, x: crowd.x + c(8) * rw * 1.2, y: st.h * mix(0.75, 1.15, d(9)) + Math.max(0, -a) * st.unit, z: crowd.z + 500 + d(10) * 400, rx: crowd.rx + 2.4 * (d(11) < 0.5 ? -1 : 1), ry: crowd.ry + c(12) * 4, rz: crowd.rz + c(13) * 3, bend: crowd.bend * 1.8 };
     return blend(from, crowd, out(span(s, a, a + 0.6)));
   }
 

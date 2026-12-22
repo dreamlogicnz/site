@@ -56,22 +56,26 @@ Example answer:
 const json = (body: unknown, status = 200) =>
   Response.json(body, { status, headers: { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'X-Robots-Tag': 'noindex' } });
 
-// One line of text, with something in it, and no longer than it should be.
-const line = (v: unknown, most: number) => (typeof v === 'string' && /[a-z0-9]/i.test(v) && !/^(unknown|none|n\/a|not given|empty)\.?$/i.test(v.trim()) ? v.replace(/\s+/g, ' ').trim().slice(0, most) : '');
+// One line of text, with something in it, and no longer than it should be. Cut between words if it has to be cut.
+const line = (v: unknown, most: number) => {
+  const said = typeof v === 'string' ? v.replace(/\s+/g, ' ').trim() : '';
+  if (!/[a-z0-9]/i.test(said) || /^(unknown|none|n\/a|not given|empty)\.?$/i.test(said)) return '';
+  return said.length <= most ? said : `${said.slice(0, said.lastIndexOf(' ', most - 1) > most / 2 ? said.lastIndexOf(' ', most - 1) : most - 1).replace(/[,;:.]$/, '')}…`;
+};
 
 // Whatever the model says, only this much of it gets out, and only in this shape.
 export function tidy(v: any, count: number) {
   if (typeof v === 'string') v = JSON.parse(v.slice(v.indexOf('{'), v.lastIndexOf('}') + 1));
   if (!v || typeof v !== 'object' || !Array.isArray(v.wants)) throw new Error('not the shape we asked for');
   const piece = (n: unknown) => (Number.isInteger(n) && (n as number) > 0 && (n as number) <= count ? (n as number) : 0);
-  const careful = line(v.careful, 140);
+  const careful = line(v.careful, 200);
   return {
     from: line(v.from, 90),
     // Our rule, not the model's: if anything looks off, it goes to a manager and nobody rushes.
     wants: v.wants.slice(0, 3).map((w: any) => ({ what: line(w?.what, 90), team: careful ? 'A manager' : reader.teams.includes(w?.team) ? w.team : 'A manager', piece: piece(w?.piece) })).filter((w: any) => w.what),
     careful, carefulPiece: careful ? piece(v.carefulPiece) : 0,
     urgent: v.urgent === true && !careful, why: line(v.why, 110), whyPiece: piece(v.whyPiece),
-    check: line(v.check, 140),
+    check: line(v.check, 160),
   };
 }
 

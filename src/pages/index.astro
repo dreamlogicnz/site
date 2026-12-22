@@ -33,14 +33,6 @@ import {
   </header>
 
   <main id="main">
-    <section id="work" class="sec">
-      <div class="wrap">
-        <h2>{work.heading}</h2>
-        <p class="intro">{work.intro}</p>
-        <Jobs />
-      </div>
-    </section>
-
     <section id="example" class="dark screen-only">
       <Film />
     </section>
@@ -62,6 +54,14 @@ import {
           {why.paragraphs.map((p) => <p>{p}</p>)}
           <DataDiagram />
         </div>
+      </div>
+    </section>
+
+    <section id="work" class="sec cloud">
+      <div class="wrap">
+        <h2>{work.heading}</h2>
+        <p class="intro">{work.intro}</p>
+        <Jobs />
       </div>
     </section>
 

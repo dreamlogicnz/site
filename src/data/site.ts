@@ -16,8 +16,8 @@ export const site = {
 export const banner: string | null = null;
 
 export const nav = [
-  { href: '/#work', label: 'What we automate' },
   { href: '/#example', label: 'How it works' },
+  { href: '/#work', label: 'What we automate' },
   { href: '/#engage', label: 'Pricing' },
   { href: '/security/', label: 'Data and security' },
   { href: '/#contact', label: 'Contact' },
