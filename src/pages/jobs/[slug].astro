@@ -3,10 +3,9 @@ import Base from '../../layouts/Base.astro';
 import SiteHeader from '../../components/SiteHeader.astro';
 import SiteFooter from '../../components/SiteFooter.astro';
 import JobDrawing from '../../components/JobDrawing.astro';
-import WorkedExamples from '../../components/WorkedExamples.astro';
+import WorkedExample from '../../components/WorkedExample.astro';
 import { site, contact, mailto } from '../../data/site';
 import { jobs, jobPage as t, type Job } from '../../data/jobs';
-import { reader } from '../../data/reader';
 
 export const getStaticPaths = () => jobs.map((job) => ({ params: { slug: job.slug }, props: { job } }));
 const { job } = Astro.props as { job: Job };
@@ -41,8 +40,7 @@ const { job } = Astro.props as { job: Job };
         <div class="wrap">
           <h2>{t.example}</h2>
           <p class="intro">{t.exampleIntro}</p>
-          <WorkedExamples only={job.example} />
-          {job.live && reader.on && <p class="live">{t.live} <a href="/#real">{t.liveLink}</a></p>}
+          <WorkedExample id={job.example} />
         </div>
       </section>
     )}
@@ -52,7 +50,7 @@ const { job } = Astro.props as { job: Job };
         <h2>{t.odd}</h2>
         <p class="intro">{t.oddIntro}</p>
         <ul class="odd">
-          {job.odd.map(([what, why, then]) => <li><h3>{what}</h3><p>{why}</p><p class="then">{then}</p></li>)}
+          {job.odd.map(([what, situation, plan]) => <li><h3>{what}</h3><p>{situation}</p><p class="then">{plan}</p></li>)}
         </ul>
       </div>
     </section>
@@ -114,10 +112,6 @@ const { job } = Astro.props as { job: Job };
     td:first-child { padding-right: 0; }
     td:last-child { margin-top: 0.55rem; padding-left: 0.9rem; background-size: 3px 100%; }
   }
-
-  .live { margin-top: 1.5rem; font-size: var(--step-1); }
-  .live a { display: inline-block; padding-block: 0.2rem; color: var(--orange-ink); font-weight: 500; text-underline-offset: 4px; }
-  .live a:hover { color: var(--ink); }
 
   .odd { display: grid; gap: 0 3rem; margin: clamp(2rem, 5vw, 3rem) 0 0; padding: 0; list-style: none; }
   .odd li { padding-block: 1.1rem 1.4rem; border-top: 1px solid var(--slate); }

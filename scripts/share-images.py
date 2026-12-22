@@ -18,13 +18,13 @@ BASE="""<style>
 </style>"""
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path=shutil.which('google-chrome')); pg=b.new_page(viewport={'width':1200,'height':630},reduced_motion='reduce',device_scale_factor=1)
-    # home: the headline and the forty invoices in the air (public/film/all-forty.webp, from scene-stills.py)
+    # home: the headline and the diagram beside it
     pg.goto(B+'/'); pg.wait_for_timeout(200)
     pg.evaluate("""(css)=>{const s=document.createElement('div');s.className='shot';s.innerHTML=css;
-      const i=new Image();i.src='/film/all-forty.webp';i.className='art';i.style.cssText='left:500px;top:-18px;width:830px';s.append(i);
       const l=document.querySelector('.home .logo').cloneNode(true);l.style.setProperty('--logo-word','38px');s.append(l);
-      const h=document.createElement('h1');h.textContent=document.querySelector('h1').textContent;h.style.cssText='top:196px;font-size:84px;width:500px;color:#fff';s.append(h);
-      document.body.append(s);return i.decode()}""",BASE); pg.wait_for_timeout(300); pg.screenshot(path=f'{OUT}/home.png')
+      const h=document.createElement('h1');h.textContent=document.querySelector('h1').textContent;h.style.cssText='top:206px;font-size:76px;width:530px;color:#fff';s.append(h);
+      const d=document.querySelector('.dd').cloneNode(true);d.classList.add('art');d.style.cssText='left:612px;top:74px;width:524px;font-size:17px';s.append(d);
+      document.body.append(s)}""",BASE); pg.wait_for_timeout(300); pg.screenshot(path=f'{OUT}/home.png')
     for j in jobs:
         pg.goto(f"{B}/jobs/{j['slug']}/"); pg.wait_for_timeout(200)
         pg.evaluate("""([css,j])=>{const s=document.createElement('div');s.className='shot';s.innerHTML=css;
