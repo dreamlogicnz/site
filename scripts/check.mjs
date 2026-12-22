@@ -25,6 +25,7 @@ for (const page of pages) {
     links += 1;
     const [path, hash] = href.split('#');
     const to = path || page;
+    if (to === '/book') continue; // checked further down
     if (!html[to]) errors.push(`${page} links to ${href}, which isn't a page (end it with a slash?)`);
     else if (hash && !idsOn(to).has(hash)) errors.push(`${page} links to ${href}, but there's no #${hash} there`);
   }

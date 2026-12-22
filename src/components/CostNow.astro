@@ -13,7 +13,7 @@ const nz = (n: number) => n.toLocaleString('en-NZ');
 const { paysNever, paysSome, paysAll, paysAfter } = cost.sheet;
 const config = {
   weeks: cost.weeks, verdicts: cost.verdicts, build: cost.build, run: cost.run, pays: { paysNever, paysSome, paysAll, paysAfter },
-  mail: mailto(contact.cta.subject), body: contact.emailBody,
+  mail: mailto(contact.emailSubject), body: contact.emailBody,
 };
 ---
 <div class="cost" data-cost={JSON.stringify(config)}>
@@ -33,7 +33,7 @@ const config = {
       <div class="hold"><p class="verdict"><strong data-title>{verdict.title}</strong> <span data-body>{verdict.body}</span></p></div>
     </div>
     <div class="acts">
-      <a class="btn btn-primary" data-cta href={mailto(contact.cta.subject, contact.emailBody)}>{verdict.cta}</a>
+      <a class="btn btn-primary" data-cta href={mailto(contact.emailSubject, contact.emailBody)}>{verdict.cta}</a>
       <button type="button" class="print" data-print hidden>{cost.print}</button>
     </div>
   </div>

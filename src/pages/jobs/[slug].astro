@@ -4,7 +4,7 @@ import SiteHeader from '../../components/SiteHeader.astro';
 import SiteFooter from '../../components/SiteFooter.astro';
 import JobDrawing from '../../components/JobDrawing.astro';
 import WorkedExamples from '../../components/WorkedExamples.astro';
-import { site, contact, mailto } from '../../data/site';
+import { site, contact } from '../../data/site';
 import { jobs, jobPage as t, type Job } from '../../data/jobs';
 
 export const getStaticPaths = () => jobs.map((job) => ({ params: { slug: job.slug }, props: { job } }));
@@ -73,7 +73,7 @@ const { job } = Astro.props as { job: Job };
         <h2>{t.end.heading}</h2>
         <p class="intro">{t.end.body}</p>
         <div class="actions">
-          <a class="btn btn-primary" href={mailto(contact.cta.subject, contact.emailBody.replace('The job I’d automate first:', `The job I’d automate first: ${job.name}`))}>{contact.cta.label}</a>
+          <a class="btn btn-primary" href={contact.cta.href}>{contact.cta.label}</a>
           <a class="btn btn-ghost" href="/#cost">{t.end.cost}</a>
         </div>
       </div>
