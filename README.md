@@ -9,7 +9,8 @@ The DreamLogic website. Astro static site, deployed on Cloudflare Workers (stati
 | Any wording, prices, sectors, steps, contact email | `src/data/site.ts` |
 | Page layout and section styling | `src/pages/index.astro` |
 | Hero diagram | `src/components/FlowDiagram.astro` (steps come from `site.ts`) |
-| "One job, start to finish" example | `src/components/WorkedExample.astro` (words and numbers come from `example` in `site.ts`; the counts have to add up) |
+| "One job, start to finish" examples | `src/components/WorkedExamples.astro` (words and numbers come from `examples` in `site.ts`; each has to add up) |
+| "What's it costing you now?" calculator | `src/components/CostNow.astro` (ranges and verdicts come from `cost` in `site.ts`) |
 | Logo | `src/components/Logo.astro`, `public/favicon.svg` |
 | Brand colours, type scale, buttons | `src/styles/global.css` |
 | Picture shown when the link is shared | `public/link-preview.jpg`, 1200 × 630 (shows the hero headline, so remake it if that changes) |
@@ -22,7 +23,7 @@ The DreamLogic website. Astro static site, deployed on Cloudflare Workers (stati
 npm ci
 npm run dev      # local dev server at http://localhost:4321
 npm run build    # builds to ./dist
-npm run check    # post-build sanity checks (pages, files, anchors, example's sums, noindex)
+npm run check    # post-build sanity checks (pages, files, anchors, examples' sums, noindex)
 ```
 
 ## Deploying

@@ -1,0 +1,99 @@
+---
+// "What's it costing you now?": three sliders, the yearly hours and dollars, and a straight verdict.
+// Everything is worked out in the visitor's browser. Words, ranges and verdicts come from `cost` in
+// src/data/site.ts. Without JavaScript the starting example shows, with no sliders.
+import { cost, contact, mailto } from '../data/site';
+
+const [people, hours, rate] = cost.inputs.map((i) => i.value);
+const yearHours = people * hours * cost.weeks;
+const yearCost = yearHours * rate;
+const verdict = cost.verdicts.find((v) => v.under === null || yearCost < v.under)!;
+const nz = (n: number) => n.toLocaleString('en-NZ');
+const config = { weeks: cost.weeks, verdicts: cost.verdicts, mail: mailto(contact.cta.subject), body: contact.emailBody };
+---
+<div class="cost" data-cost={JSON.stringify(config)}>
+  <div class="sliders">
+    {cost.inputs.map((i) => (
+      <div class="slider">
+        <label for={`cost-${i.id}`}>{i.label}</label>
+        <output for={`cost-${i.id}`} data-prefix={i.prefix}>{i.prefix}{i.value}</output>
+        <input type="range" id={`cost-${i.id}`} min={i.min} max={i.max} step={i.step} value={i.value} style={`--p:${((i.value - i.min) / (i.max - i.min)) * 100}%`} />
+      </div>
+    ))}
+  </div>
+  <div class="answer">
+    <div role="status">
+      <p class="fig"><strong data-hours>{nz(yearHours)}</strong> <span>{cost.hoursLabel}</span></p>
+      <p class="fig"><strong data-money>${nz(yearCost)}</strong> <span>{cost.moneyLabel}</span></p>
+      <div class="hold"><p class="verdict"><strong data-title>{verdict.title}</strong> <span data-body>{verdict.body}</span></p></div>
+    </div>
+    <a class="btn btn-primary" data-cta href={mailto(contact.cta.subject, contact.emailBody)}>{verdict.cta}</a>
+  </div>
+</div>
+<p class="note">{cost.note}</p>
+<noscript><style is:inline>.cost .sliders input { display: none !important; }</style></noscript>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-cost]');
+  if (root) {
+    const { weeks, verdicts, mail, body } = JSON.parse(root.dataset.cost!);
+    const inputs = Array.from(root.querySelectorAll<HTMLInputElement>('input'));
+    const put = (name: string, text: string) => {
+      const el = root.querySelector(`[data-${name}]`)!;
+      if (el.textContent !== text) el.textContent = text;
+    };
+    const nz = (n: number) => n.toLocaleString('en-NZ');
+    const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+
+    const update = () => {
+      for (const input of inputs) {
+        const out = root.querySelector<HTMLOutputElement>(`output[for="${input.id}"]`)!;
+        out.textContent = out.dataset.prefix + input.value;
+        input.style.setProperty('--p', `${((+input.value - +input.min) / (+input.max - +input.min)) * 100}%`);
+      }
+      const [people, hours, rate] = inputs.map((i) => +i.value);
+      const yearHours = people * hours * weeks;
+      const yearCost = yearHours * rate;
+      const verdict = verdicts.find((v: { under: number | null }) => v.under === null || yearCost < v.under);
+      put('hours', nz(yearHours));
+      put('money', `$${nz(yearCost)}`);
+      put('title', verdict.title);
+      put('body', verdict.body);
+      put('cta', verdict.cta);
+      // The email starts with their numbers filled in; they see it and send it themselves.
+      const line = 'Roughly how many people do it:';
+      const numbers = `${line} ${plural(people, 'person', 'people')}, about ${plural(hours, 'hour', 'hours')} a week each. That's around ${nz(yearHours)} hours and $${nz(yearCost)} a year.`;
+      root.querySelector<HTMLAnchorElement>('[data-cta]')!.href = `${mail}&body=${encodeURIComponent(body.replace(line, numbers))}`;
+    };
+    for (const input of inputs) input.addEventListener('input', update);
+    update();
+  }
+</script>
+
+<style>
+  .cost { display: grid; gap: 2rem; margin-top: 2.5rem; }
+  @media (width >= 60rem) { .cost { grid-template-columns: 1fr 1fr; gap: 5rem; align-items: center; } }
+  .sliders { display: grid; gap: 1.75rem; }
+  .slider { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 0 1rem; }
+  label { font-size: var(--step-1); }
+  output { font-size: var(--step-2); font-weight: 600; line-height: 1.2; font-variant-numeric: tabular-nums; }
+  input {
+    grid-column: 1 / -1; width: 100%; height: 2.75rem; margin: 0; background: none; cursor: pointer;
+    -webkit-appearance: none; appearance: none;
+  }
+  input::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(to right, var(--orange) var(--p), var(--slate) var(--p)); }
+  input::-moz-range-track { height: 4px; border-radius: 2px; background: linear-gradient(to right, var(--orange) var(--p), var(--slate) var(--p)); }
+  input::-webkit-slider-thumb { -webkit-appearance: none; width: 1.75rem; height: 1.75rem; margin-top: calc(2px - 0.875rem); border: 4px solid var(--paper); border-radius: 50%; background: var(--navy); box-shadow: 0 0 0 1.5px var(--navy); }
+  input::-moz-range-thumb { box-sizing: border-box; width: 1.75rem; height: 1.75rem; border: 4px solid var(--paper); border-radius: 50%; background: var(--navy); box-shadow: 0 0 0 1.5px var(--navy); }
+  .answer { padding: clamp(1.5rem, 4vw, 2.5rem); border-radius: 0.75rem; background: var(--cloud); }
+  .fig { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.75rem; }
+  .fig strong { font-size: clamp(2.75rem, 2rem + 2.6vw, 4.25rem); font-weight: 300; letter-spacing: -0.04em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .fig span { font-size: var(--step-1); font-weight: 600; }
+  /* Room for the longest verdict, so the button stays put while a slider moves */
+  .hold { min-height: 6.9rem; margin-block: 1.25rem; }
+  @media (width >= 30rem) { .hold { min-height: 5.5rem; } }
+  @media (60rem <= width < 64rem) { .hold { min-height: 7.2rem; } }
+  .verdict { padding-left: 0.9rem; border-left: 3px solid var(--orange); }
+  .verdict strong { display: block; font-size: var(--step-1); font-weight: 600; }
+  .note { margin-top: 1.5rem; max-width: 44rem; font-size: 0.95rem; color: var(--ink-2); }
+</style>

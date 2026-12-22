@@ -1,6 +1,6 @@
 // Post-build sanity check. Run after `npm run build`: `npm run check`.
 // Fails (exit 1) if the built site is missing pages or files, has broken in-page links,
-// has a worked example whose numbers don't add up,
+// has worked examples whose numbers don't add up,
 // or still blocks search engines when site.indexable is true.
 import { readFileSync, existsSync } from 'node:fs';
 
@@ -21,11 +21,19 @@ if (!/<h1[\s>]/.test(home)) errors.push('home page has no <h1>');
 
 const data = readFileSync('src/data/site.ts', 'utf8');
 
-// The worked example has to add up: everything that comes in either matches or needs a person.
-const { example } = await import('../src/data/site.ts');
-const [all, matched, stopped] = example.steps.map((s) => Number(s.count));
-if (all !== matched + stopped) errors.push(`worked example: ${all} is not ${matched} + ${stopped}`);
-if (stopped !== example.queue.items.length) errors.push(`worked example: says ${stopped} need you but lists ${example.queue.items.length}`);
+// Each worked example has to add up: everything that comes in either goes through or needs a person.
+const { examples, work, contact } = await import('../src/data/site.ts');
+for (const ex of examples.items) {
+  const [all, through, stopped] = ex.steps.map((s) => s.count);
+  if (all !== through + stopped) errors.push(`example "${ex.id}": ${all} is not ${through} + ${stopped}`);
+  if (stopped !== ex.queue.length) errors.push(`example "${ex.id}": says ${stopped} need you but lists ${ex.queue.length}`);
+  if (!ex.done.title.includes(String(all))) errors.push(`example "${ex.id}": the finish line doesn't mention ${all}`);
+}
+for (const r of work.rows) {
+  if (r.example && !examples.items.some((ex) => ex.id === r.example)) errors.push(`"${r.sector}" links to an example that doesn't exist: ${r.example}`);
+}
+// The calculator fills its numbers into this line of the enquiry email.
+if (!contact.emailBody.includes('Roughly how many people do it:')) errors.push('contact.emailBody has lost the line the calculator fills in');
 
 const indexable = /indexable:\s*true/.test(data);
 const noindex = home.includes('noindex');

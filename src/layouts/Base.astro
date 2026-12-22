@@ -22,7 +22,7 @@ const jsonLd = {
     itemListElement: engage.steps.map((s) => ({
       '@type': 'Offer',
       name: s.name,
-      description: `${s.body} ${s.note}`,
+      description: `${s.body} ${s.points.join('. ')}. ${s.note}`,
       priceSpecification: {
         '@type': 'PriceSpecification',
         priceCurrency: 'NZD',
@@ -43,8 +43,7 @@ const jsonLd = {
     <meta name="theme-color" content="#16212A" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <link rel="preload" href="/fonts/outfit-300.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/outfit-600.woff2" as="font" type="font/woff2" crossorigin />
+    {[300, 400, 500, 600].map((w) => <link rel="preload" href={`/fonts/outfit-${w}.woff2`} as="font" type="font/woff2" crossorigin />)}
     <link rel="canonical" href={new URL(Astro.url.pathname, site.url)} />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={site.name} />
