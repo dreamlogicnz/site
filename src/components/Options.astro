@@ -1,0 +1,38 @@
+---
+// "What else could you do?": the other ways to deal with the same job, and when it's us.
+import { options } from '../data/site';
+---
+<ul class="others">
+  {options.items.map((o) => (
+    <li>
+      <h3>{o.title}</h3>
+      <p>{o.body}</p>
+    </li>
+  ))}
+</ul>
+<div class="us">
+  <h3>{options.us.title}</h3>
+  <ul>
+    {options.us.points.map((pt) => <li>{pt}</li>)}
+  </ul>
+  <div class="us-act">
+    <p>{options.us.body}</p>
+    <a class="btn btn-primary" href="/#contact">{options.us.cta}</a>
+  </div>
+</div>
+
+<style>
+  .others { display: grid; gap: 1.5rem; margin: 2.5rem 0 0; padding: 0; list-style: none; }
+  .others li { padding-top: 1.1rem; border-top: 1px solid var(--slate); }
+  .others h3 { font-size: var(--step-1); font-weight: 600; line-height: 1.25; }
+  .others p { margin-top: 0.6rem; color: var(--ink-2); }
+  @media (width >= 40rem) { .others { grid-template-columns: 1fr 1fr; gap: 2.5rem 2rem; } }
+  @media (width >= 68rem) { .others { grid-template-columns: repeat(4, 1fr); } }
+  .us { display: grid; gap: 1.5rem; margin-top: clamp(2.25rem, 5vw, 3rem); padding: clamp(1.5rem, 4vw, 2.5rem); border-radius: 0.75rem; background: var(--navy); color: #f3f5f6; }
+  .us h3 { font-size: var(--step-2); font-weight: 600; }
+  .us ul { display: grid; gap: 0.6rem; margin: 0; padding: 0; list-style: none; font-size: var(--step-1); font-weight: 300; line-height: 1.4; }
+  .us li { position: relative; padding-left: 1.6rem; }
+  .us li::before { content: ''; position: absolute; top: 0.55em; left: 0; width: 0.6rem; height: 0.6rem; background: var(--orange); }
+  .us-act p { margin-bottom: 1rem; color: var(--mist); }
+  @media (width >= 60rem) { .us { grid-template-columns: auto 1fr auto; gap: 4rem; align-items: center; } }
+</style>

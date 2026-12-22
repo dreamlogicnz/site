@@ -5,7 +5,7 @@ export const reader = {
   least: 12, // characters in a message
   most: 1000,
   heading: 'This one’s real',
-  intro: 'Everything above is a made-up example. This isn’t. Pick a message, change it, or write the messiest one you can think of, and an AI will read it while you wait.',
+  intro: 'Those were made up. This isn’t. Write the messiest message you can, and an AI will read it while you wait.',
   cant: 'It needs JavaScript, which is turned off in this browser.',
   label: 'The message',
   choose: 'Messages to try',
@@ -23,12 +23,9 @@ export const reader = {
   nothing: 'There’s nothing in there it can act on, so it isn’t guessing.',
   // {s} is how long it took, timed in the visitor's browser.
   done: 'Read in {s} seconds. Nothing was saved.',
-  where: {
-    heading: 'Where your message goes',
-    body: 'To an AI model run by the company that hosts this site, then straight back to you. It may be read outside New Zealand. They say they don’t keep it or train on it, and we never see it. Leave out anything private all the same.',
-  },
+  where: 'It goes to an AI model run by the company that hosts this site, which may be outside New Zealand, and comes straight back. They say they don’t keep it or train on it, and we never see it. Leave out anything private all the same.',
   // Leads into the next section, which is about joining things up.
-  but: 'It can read, but it can’t look anyone up, check what they were charged or book the job. It isn’t connected to anything. That’s the part we build.',
+  but: 'It can read, but it can’t look anyone up or book the job, because it isn’t connected to anything. That’s the part we build.',
   errors: {
     short: 'Give it a few more words to go on.',
     often: 'That’s a few in a row. Give it a minute, then try again.',
