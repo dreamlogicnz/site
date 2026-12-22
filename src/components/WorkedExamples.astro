@@ -1,0 +1,216 @@
+---
+// "One job, start to finish": what an automated job looks like from the customer's side.
+// The visitor picks a job, sees where everything goes (left), then deals with the three that stopped (right).
+// Words and numbers come from `examples` in src/data/site.ts.
+// Nothing here is sent or stored. Without JavaScript the first example shows in full, with no buttons.
+import { examples } from '../data/site';
+const { items, choose, queueTitle, again, note } = examples;
+---
+<div class="exs" data-examples>
+  <div class="tabs" role="tablist" aria-label={choose}>
+    {items.map((ex, i) => (
+      <button type="button" role="tab" id={`tab-${ex.id}`} aria-controls={`ex-${ex.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>{ex.tab}</button>
+    ))}
+  </div>
+
+  {items.map((ex, i) => (
+    <div class="ex" role="tabpanel" id={`ex-${ex.id}`} aria-labelledby={`tab-${ex.id}`} hidden={i > 0}>
+      <div>
+        <p class="say">{ex.intro}</p>
+        <ol class="counts" data-draw>
+          {ex.steps.map((s) => (
+            <li>
+              <h3><span class="count">{s.count}</span> <span class="what">{s.title}</span></h3>
+              <p>{s.body}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+
+      <div class="queue" data-queue>
+        <div class="q-head">
+          <h3>{queueTitle}</h3>
+          <span class="q-count" data-count>{ex.queue.length}</span>
+        </div>
+        <ol class="q-list">
+          {ex.queue.map((item, n) => (
+            <li data-item data-state={n === 0 ? 'open' : 'waiting'}>
+              <h4 tabindex="-1">{item.title}</h4>
+              <div class="q-body">
+                <dl>
+                  {item.facts.map((f) => <div><dt>{f.label}</dt><dd>{f.value}</dd></div>)}
+                </dl>
+                <p class="q-why">{item.reason}</p>
+                <div class="q-actions">
+                  {item.choices.map((c) => <button type="button" data-result={c.result}>{c.label}</button>)}
+                </div>
+              </div>
+              <p class="q-result">
+                <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8.5 6 12.5 14 3.5" /></svg>
+                <span data-text></span>
+              </p>
+            </li>
+          ))}
+        </ol>
+        <div class="q-done" data-finished hidden>
+          <p class="q-done-title" tabindex="-1">{ex.done.title}</p>
+          <p>{ex.done.body}</p>
+          <button type="button" data-again>{again}</button>
+        </div>
+        <p class="sr-only" role="status" data-status></p>
+      </div>
+    </div>
+  ))}
+  <p class="note">{note}</p>
+</div>
+<noscript>
+  <style is:inline>
+    .exs .tabs, .queue .q-actions, .queue .q-count { display: none !important; }
+    .queue .q-body { display: block !important; }
+    .queue .q-list h4 { color: inherit !important; font-weight: 600 !important; }
+  </style>
+</noscript>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-examples]');
+  if (root) {
+    // Tabs: click, or arrow keys, Home and End.
+    const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
+    const panel = (tab: HTMLElement) => document.getElementById(tab.getAttribute('aria-controls')!)!;
+    const pick = (chosen: HTMLElement) => {
+      for (const tab of tabs) {
+        const on = tab === chosen;
+        tab.setAttribute('aria-selected', String(on));
+        tab.tabIndex = on ? 0 : -1;
+        panel(tab).hidden = !on;
+      }
+    };
+    for (const tab of tabs) tab.addEventListener('click', () => pick(tab));
+    root.querySelector('[role="tablist"]')!.addEventListener('keydown', (e) => {
+      const key = (e as KeyboardEvent).key;
+      const at = tabs.indexOf(document.activeElement as HTMLButtonElement);
+      const to = { ArrowRight: (at + 1) % tabs.length, ArrowLeft: (at + tabs.length - 1) % tabs.length, Home: 0, End: tabs.length - 1 }[key];
+      if (at < 0 || to === undefined) return;
+      e.preventDefault();
+      pick(tabs[to]);
+      tabs[to].focus();
+    });
+    // "See it work" links elsewhere on the page open the right example on the way down.
+    document.addEventListener('click', (e) => {
+      const id = (e.target as HTMLElement).closest<HTMLElement>('[data-example]')?.dataset.example;
+      const tab = id && document.getElementById(`tab-${id}`);
+      if (tab) pick(tab);
+    });
+
+    // Each queue: deal with the open one and the next one opens.
+    for (const queue of root.querySelectorAll<HTMLElement>('[data-queue]')) {
+      const items = Array.from(queue.querySelectorAll<HTMLElement>('[data-item]'));
+      const count = queue.querySelector<HTMLElement>('[data-count]')!;
+      const finished = queue.querySelector<HTMLElement>('[data-finished]')!;
+      const status = queue.querySelector<HTMLElement>('[data-status]')!;
+      let at = 0;
+
+      const show = () => {
+        items.forEach((item, i) => { item.dataset.state = i < at ? 'done' : i === at ? 'open' : 'waiting'; });
+        count.textContent = String(items.length - at);
+        count.classList.toggle('clear', at === items.length);
+        finished.hidden = at < items.length;
+        // Take keyboard and screen-reader users to whatever is next, without moving the page.
+        const next = at < items.length ? items[at].querySelector<HTMLElement>('h4') : finished.querySelector<HTMLElement>('p');
+        next?.focus({ preventScroll: true });
+      };
+
+      queue.addEventListener('click', (e) => {
+        const button = (e.target as HTMLElement).closest('button');
+        if (!button) return;
+        if ('again' in button.dataset) {
+          at = 0;
+          status.textContent = '';
+        } else {
+          items[at].querySelector('[data-text]')!.textContent = button.dataset.result!;
+          status.textContent = button.dataset.result!;
+          at += 1;
+        }
+        show();
+      });
+    }
+  }
+</script>
+
+<style>
+  .tabs { display: inline-flex; margin-top: 2rem; padding: 0.25rem; border: 1px solid var(--slate); border-radius: 0.6rem; background: var(--paper); }
+  .tabs button { min-height: 2.75rem; padding: 0.4rem 1.4rem; border: 0; border-radius: 0.4rem; background: none; color: var(--ink-2); font: 500 1rem/1.2 var(--font); cursor: pointer; transition: background-color 0.15s, color 0.15s; }
+  .tabs button:hover { color: var(--ink); }
+  .tabs button[aria-selected='true'] { background: var(--navy); color: #fff; }
+  @media (width < 30rem) { .tabs { display: flex; } .tabs button { flex: 1; padding-inline: 0.25rem; } }
+
+  .ex { display: grid; gap: 2.5rem; margin-top: 2.25rem; }
+  .ex[hidden] { display: none; }
+  @media (width >= 60rem) { .ex { grid-template-columns: 1fr 1fr; gap: 5rem; align-items: start; min-height: 32rem; } }
+  .say { font-size: var(--step-1); font-weight: 500; }
+
+  /* Where it all goes: the same orange line as the hero, with the last stop left open. */
+  .counts { display: grid; gap: 2rem; margin: 1.5rem 0 0; padding: 0; list-style: none; }
+  .counts li { position: relative; padding-left: 2.5rem; }
+  .counts li::before {
+    content: ''; position: absolute; z-index: 1; top: 1.4rem; left: 0;
+    width: 0.95rem; height: 0.95rem; border-radius: 50%; background: var(--orange);
+  }
+  .counts li:first-child::before { background: var(--slate); }
+  .counts li:last-child::before { background: var(--cloud); border: 3px solid var(--orange); }
+  .counts li:not(:last-child)::after {
+    content: ''; position: absolute; top: 1.9rem; bottom: -3.45rem; left: calc(0.475rem - 2px);
+    width: 4px; background: var(--orange); transform-origin: top;
+  }
+  .counts.wait li:not(:last-child)::after { transform: scaleY(0); }
+  .counts.wait li:not(:first-child)::before { transform: scale(0); }
+  .counts.play li:not(:last-child)::after { animation: grow 0.6s cubic-bezier(0.6, 0, 0.2, 1) backwards; }
+  .counts.play li:nth-child(1)::after { animation-delay: 0.15s; }
+  .counts.play li:nth-child(2)::before { animation: pop 0.3s 0.65s backwards; }
+  .counts.play li:nth-child(2)::after { animation-delay: 0.75s; }
+  .counts.play li:nth-child(3)::before { animation: pop 0.3s 1.25s backwards; }
+  @keyframes grow { from { transform: scaleY(0); } }
+  @keyframes pop { from { transform: scale(0); } }
+  .counts h3 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.75rem; }
+  .count { font-size: 3.75rem; font-weight: 300; letter-spacing: -0.04em; line-height: 1; }
+  .what { font-size: var(--step-1); font-weight: 600; }
+  .counts p { margin-top: 0.5rem; max-width: 27rem; color: var(--ink-2); }
+
+  /* The three that stopped */
+  .queue { overflow: hidden; background: var(--paper); border: 1px solid var(--line); border-radius: 0.75rem; }
+  .q-head { display: flex; align-items: center; justify-content: space-between; padding: 0.9rem 1.25rem; background: var(--navy); color: #fff; }
+  .q-head h3 { font-size: var(--step-0); font-weight: 600; letter-spacing: 0; }
+  .q-count { display: grid; place-items: center; min-width: 1.75rem; height: 1.75rem; border-radius: 50%; background: var(--orange); color: var(--navy); font-size: 0.95rem; font-weight: 600; }
+  .q-count.clear { background: var(--slate); }
+  .q-list { margin: 0; padding: 0; list-style: none; }
+  .q-list li { padding: 1.1rem 1.25rem; }
+  .q-list li + li { border-top: 1px solid var(--line); }
+  h4 { margin: 0; font-size: var(--step-0); font-weight: 600; line-height: 1.35; }
+  [data-state='waiting'] h4 { color: var(--ink-2); font-weight: 400; }
+  .q-body, .q-result { display: none; }
+  [data-state='open'] .q-body { display: block; animation: q-in 0.35s ease-out; }
+  [data-state='done'] .q-result { display: flex; gap: 0.6rem; margin-top: 0.25rem; color: var(--ink-2); animation: q-in 0.35s ease-out; }
+  @keyframes q-in { from { opacity: 0; transform: translateY(-0.4rem); } }
+  .q-result svg { flex: none; margin-top: 0.35rem; }
+  .q-result path { fill: none; stroke: var(--orange); stroke-width: 2.5; }
+  dl { margin: 0.75rem 0 0; }
+  dl div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; padding-block: 0.3rem; }
+  dt { color: var(--ink-2); }
+  dd { margin: 0; font-weight: 500; }
+  .q-why { margin-top: 0.75rem; padding-left: 0.9rem; border-left: 3px solid var(--orange); }
+  .q-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.1rem; }
+  .queue button {
+    min-height: 2.75rem; padding: 0.5rem 1.1rem; border: 1.5px solid var(--slate); border-radius: 0.4rem;
+    background: transparent; color: var(--ink); font: 500 1rem/1.2 var(--font); cursor: pointer;
+    transition: background-color 0.15s, border-color 0.15s;
+  }
+  .queue button:hover { border-color: var(--navy); }
+  .q-actions button:first-child { background: var(--navy); border-color: var(--navy); color: #fff; }
+  .q-actions button:first-child:hover { background: var(--navy-2); }
+  .q-done { padding: 1.5rem 1.25rem; border-top: 1px solid var(--line); animation: q-in 0.35s ease-out; }
+  .q-done-title { font-size: var(--step-2); font-weight: 300; line-height: 1.2; letter-spacing: -0.02em; }
+  .q-done p + p { margin-top: 0.5rem; color: var(--ink-2); }
+  .q-done button { margin-top: 1.1rem; }
+  h4:focus:not(:focus-visible), .q-done-title:focus:not(:focus-visible) { outline: none; }
+  .note { margin-top: 1.5rem; font-size: 0.95rem; color: var(--ink-2); }
+</style>
