@@ -1,0 +1,212 @@
+---
+// "This one's real": the visitor's message is read by an AI while they wait. Words and samples come from
+// src/data/reader.ts, and the reading happens in src/worker.ts. The answer points at numbered pieces of the
+// message, so the page can show which words led to what. Needs JavaScript, so without it the section stays away.
+import { reader as t } from '../data/reader';
+---
+<section id="real" class="sec real" data-reader hidden>
+  <div class="wrap">
+    <h2>{t.heading}</h2>
+    <p class="intro">{t.intro}</p>
+    <div class="pair">
+      <form class="message" data-form novalidate>
+        <div class="picks" role="group" aria-label={t.choose}>
+          {t.samples.map((s, i) => <button type="button" data-pick={i} aria-pressed={i === 0 ? 'true' : 'false'}>{s.label}</button>)}
+          <button type="button" data-pick="own" aria-pressed="false">{t.own}</button>
+        </div>
+        <div class="sheet" data-sheet>
+          <label class="sr-only" for="reader-message">{t.label}</label>
+          <textarea id="reader-message" data-text rows="7" maxlength={t.most} placeholder={t.placeholder} spellcheck="false" autocomplete="off">{t.samples[0].message}</textarea>
+          <p class="marked" data-marked hidden></p>
+        </div>
+        <div class="go">
+          <button type="submit" class="btn btn-primary" data-go>{t.read}</button>
+          <p class="oops" role="alert" data-oops></p>
+        </div>
+      </form>
+      <div class="result" data-result>
+        <h3>{t.result}</h3>
+        <dl data-rows>
+          {Object.values(t.rows).filter((r) => r !== t.rows.careful).map((r) => <div class="blank"><dt>{r}</dt><dd></dd></div>)}
+        </dl>
+        <p class="foot" data-foot>{t.empty}</p>
+      </div>
+    </div>
+    <p class="but">{t.but}</p>
+    <div class="where">
+      <h3>{t.where.heading}</h3>
+      <p>{t.where.body}</p>
+    </div>
+    <p class="sr-only" role="status" data-status></p>
+  </div>
+</section>
+<script is:inline>document.currentScript.previousElementSibling.hidden = false;</script>
+
+<script>
+  import { reader as t, pieces } from '../data/reader';
+
+  const root = document.querySelector<HTMLElement>('[data-reader]')!;
+  const $ = <T extends HTMLElement = HTMLElement>(sel: string) => root.querySelector<T>(sel)!;
+  const box = $<HTMLTextAreaElement>('[data-text]'), marked = $('[data-marked]'), sheet = $('[data-sheet]'), go = $<HTMLButtonElement>('[data-go]');
+  const rows = $('[data-rows]'), foot = $('[data-foot]'), oops = $('[data-oops]'), status = $('[data-status]'), result = $('[data-result]');
+  const picks = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-pick]')), blank = rows.innerHTML;
+  type Reading = { from: string; wants: { what: string; team: string; piece: number }[]; careful: string; carefulPiece: number; urgent: boolean; why: string; whyPiece: number; check: string };
+
+  const make = (tag: string, cls = '', words = '') => { const e = document.createElement(tag); if (cls) e.className = cls; if (words) e.textContent = words; return e; };
+  let state: 'write' | 'read' | 'done' = 'write', turn = 0;
+  const to = (next: typeof state) => {
+    state = next;
+    root.dataset.state = next;
+    box.hidden = next === 'done';
+    marked.hidden = next !== 'done';
+    box.readOnly = next === 'read';
+    go.textContent = next === 'done' ? t.change : next === 'read' ? t.reading : t.read;
+    go.classList.toggle('btn-primary', next !== 'done');
+    go.classList.toggle('plain', next === 'done');
+    go.setAttribute('aria-disabled', String(next === 'read'));
+  };
+  const clear = () => { rows.innerHTML = blank; foot.textContent = t.empty; oops.textContent = ''; status.textContent = ''; };
+  to('write');
+
+  for (const pick of picks) pick.addEventListener('click', () => {
+    turn++; // forget anything still being read
+    picks.forEach((p) => p.setAttribute('aria-pressed', String(p === pick)));
+    const own = pick.dataset.pick === 'own';
+    box.value = own ? '' : t.samples[Number(pick.dataset.pick)].message;
+    clear();
+    to('write');
+    if (own) box.focus();
+  });
+
+  // Words, then a number that never gets left behind on a line of its own.
+  const numbered = (into: HTMLElement, words: string, n: number) => {
+    const cut = words.lastIndexOf(' ') + 1, end = make('span', 'end', words.slice(cut)), s = make('span', 'n', String(n));
+    s.setAttribute('aria-hidden', 'true');
+    end.append(s);
+    into.append(words.slice(0, cut), end);
+    into.dataset.n = String(n);
+    return into;
+  };
+  // The message again, with a number on each bit that told it something.
+  const mark = (message: string, used: number[]) => {
+    marked.replaceChildren(...pieces(message).flatMap((p, i) => {
+      const n = used.indexOf(i + 1);
+      if (n < 0) return [document.createTextNode(p)];
+      const [, before, words, after] = p.match(/^(\s*)([\s\S]*?)(\s*)$/)!;
+      return [document.createTextNode(before), numbered(make('mark'), words, n + 1), document.createTextNode(after)];
+    }));
+  };
+
+  const show = (r: Reading, message: string, seconds: number) => {
+    // Number the pieces in the order they're used.
+    const used: number[] = [], number = (piece: number) => { if (!piece) return 0; if (!used.includes(piece)) used.push(piece); return used.indexOf(piece) + 1; };
+    const row = (label: string, cls = '') => { const d = make('div', cls), dd = make('dd'); d.append(make('dt', '', label), dd); rows.append(d); return dd; };
+    const say = (words: string, piece: number) => { const n = number(piece); return n ? numbered(make('p'), words, n) : make('p', '', words); };
+    rows.replaceChildren();
+    if (r.wants.length || r.careful) {
+      row(t.rows.from).append(make('p', r.from ? '' : 'quiet', r.from || t.unsaid));
+      if (r.wants.length) row(t.rows.wants).append(...r.wants.map((w) => { const d = make('div', 'want'); d.append(say(w.what, w.piece), make('span', 'team', w.team)); return d; }));
+      if (r.careful) row(t.rows.careful, 'careful').append(say(r.careful, r.carefulPiece));
+      row(t.rows.urgent, r.urgent ? 'urgent' : '').append(say(`${r.urgent ? t.yes : t.no} ${r.careful ? '' : r.why}`.trim(), r.careful ? 0 : r.whyPiece));
+      if (r.check) row(t.rows.check).append(make('p', '', r.check));
+    } else row(t.rows.wants).append(make('p', '', t.nothing));
+    mark(message, used);
+    foot.textContent = t.done.replace('{s}', seconds.toFixed(1));
+    status.textContent = `${t.result}. ${Array.from(rows.children).map((d) => `${d.children[0].textContent}: ${Array.from(d.querySelectorAll('p, .team')).map((p) => { const c = p.cloneNode(true) as HTMLElement; c.querySelector('.n')?.remove(); return c.textContent; }).join(', ')}`).join('. ')}`;
+  };
+
+  $('[data-form]').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (state === 'read') return;
+    if (state === 'done') { clear(); to('write'); box.focus(); return; }
+    const message = box.value.trim(), mine = ++turn;
+    clear();
+    if (message.length < t.least) { oops.textContent = t.errors.short; box.focus(); return; }
+    to('read');
+    foot.textContent = '';
+    status.textContent = t.reading;
+    const began = performance.now();
+    let error: keyof typeof t.errors = 'wrong', reading: Reading | undefined;
+    try {
+      const answer = await fetch('/api/read', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message }) });
+      const body = await answer.json();
+      if (answer.ok) reading = body; else if (body.error in t.errors) error = body.error;
+    } catch { /* it says "try again" */ }
+    if (mine !== turn) return;
+    if (!reading) { clear(); oops.textContent = t.errors[error]; to('write'); return; }
+    show(reading, message, (performance.now() - began) / 1000);
+    to('done');
+    // On a phone the answer is under the message. Bring it into view if it isn't.
+    if (result.getBoundingClientRect().bottom > window.innerHeight) result.scrollIntoView({ block: result.offsetHeight < window.innerHeight * 0.85 ? 'end' : 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  });
+
+  // Point at a line of the answer and the words behind it stand out.
+  const point = (e: Event, on: boolean) => {
+    const n = (e.target as HTMLElement).closest<HTMLElement>('[data-n]')?.dataset.n;
+    if (n) root.querySelectorAll(`[data-n="${n}"]`).forEach((m) => m.classList.toggle('on', on));
+  };
+  for (const el of [rows, marked]) { el.addEventListener('pointerover', (e) => point(e, true)); el.addEventListener('pointerout', (e) => point(e, false)); }
+</script>
+
+<style>
+  .pair { display: grid; gap: 2rem; margin-top: clamp(2rem, 5vw, 3rem); }
+  @media (width >= 60rem) { .pair { grid-template-columns: 1fr 1fr; gap: 3.5rem; align-items: start; } }
+
+  .picks { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
+  .picks button { min-height: 2.75rem; padding: 0.4rem 1rem; border: 1px solid var(--slate); border-radius: 0.4rem; background: none; color: var(--ink-2); font: 500 1rem/1.2 var(--font); cursor: pointer; transition: background-color 0.15s, color 0.15s; }
+  .picks button:hover { border-color: var(--navy); color: var(--ink); }
+  .picks button[aria-pressed='true'] { background: var(--navy); border-color: var(--navy); color: #fff; }
+
+  /* The message is a sheet of paper, and an orange light runs down it while it's being read. */
+  .sheet { position: relative; overflow: hidden; background: #fff; box-shadow: 0 0 0 1px var(--slate); }
+  textarea, .marked { display: block; width: 100%; min-height: 14rem; margin: 0; padding: 1.5rem; border: 0; background: none; color: var(--ink); font: 400 var(--step-1)/1.6 var(--font); white-space: pre-wrap; overflow-wrap: anywhere; }
+  textarea[hidden], .marked[hidden] { display: none; }
+  textarea { resize: vertical; }
+  textarea::placeholder { color: var(--ink-2); opacity: 1; }
+  .sheet:focus-within { box-shadow: 0 0 0 1px var(--navy); }
+  textarea:focus-visible { outline-offset: -3px; }
+  [data-state='read'] .sheet::after { content: ''; position: absolute; inset: 0 0 auto; height: 5rem; background: linear-gradient(transparent, rgba(225, 120, 47, 0.28)); border-bottom: 2px solid var(--orange); animation: scan 1.5s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate; }
+  @keyframes scan { from { translate: 0 -5rem; } to { translate: 0 14rem; } }
+  @media (prefers-reduced-motion: reduce) { [data-state='read'] .sheet::after { translate: 0 5rem; } }
+
+  .marked :global(mark) { padding-block: 0.1em; background: rgba(225, 120, 47, 0.2); color: inherit; transition: background-color 0.15s; }
+  .marked :global(mark.on) { background: rgba(225, 120, 47, 0.5); }
+  .real :global(.end) { white-space: nowrap; }
+  .real :global(.n) { display: inline-grid; place-items: center; min-width: 1.45em; height: 1.45em; margin-left: 0.4em; border: 1.5px solid var(--orange); border-radius: 50%; color: var(--ink); font-size: 0.72em; font-weight: 600; line-height: 1; vertical-align: 0.15em; }
+
+  .go { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.25rem; min-height: 3rem; margin-top: 1.25rem; }
+  .go .btn { cursor: pointer; }
+  .go .plain { border-color: var(--slate); background: none; color: var(--ink); }
+  .go .plain:hover { border-color: var(--navy); }
+  .go [aria-disabled='true'] { cursor: progress; }
+  .oops { flex: 1 1 14rem; }
+
+  .result { overflow: hidden; background: var(--cloud); border: 1px solid var(--line); border-radius: 0.75rem; scroll-margin-block: 1rem; }
+  .result h3 { padding: 0.95rem 1.25rem; background: var(--navy); color: #fff; font-size: var(--step-0); font-weight: 600; letter-spacing: 0; line-height: 1.6; }
+  dl { margin: 0; padding: 0 1.25rem; }
+  dl > :global(div) { display: grid; grid-template-columns: 6rem 1fr; gap: 0.25rem 1rem; padding-block: 0.95rem; border-bottom: 1px solid var(--line); animation: row 0.35s backwards; }
+  dl > :global(div:nth-child(2)) { animation-delay: 0.1s; }
+  dl > :global(div:nth-child(3)) { animation-delay: 0.2s; }
+  dl > :global(div:nth-child(4)) { animation-delay: 0.3s; }
+  dl > :global(div:nth-child(5)) { animation-delay: 0.4s; }
+  @keyframes row { from { opacity: 0; translate: 0 0.5rem; } }
+  dl :global(.blank) { animation: none; }
+  dl :global(.blank dd)::before { content: ''; display: block; width: 60%; height: 0.6rem; margin-top: 0.55rem; background: var(--line); }
+  dl :global(.blank:nth-child(2) dd)::before { width: 85%; }
+  dl :global(.blank:nth-child(3) dd)::before { width: 45%; }
+  dl :global(dt) { color: var(--ink-2); }
+  dl :global(dd) { display: grid; gap: 0.7rem; margin: 0; font-weight: 500; }
+  dl :global(p) { text-wrap: pretty; }
+  dl :global(.quiet) { color: var(--ink-2); font-weight: 400; }
+  .result { container-type: inline-size; }
+  dl :global(.want) { display: grid; grid-template-columns: 1fr auto; align-items: start; gap: 0.35rem 1rem; }
+  @container (width < 30rem) { dl :global(.want) { grid-template-columns: 1fr; justify-items: start; } }
+  dl :global(.team) { padding: 0.15rem 0.6rem; border-radius: 0.3rem; background: var(--steel); color: #fff; font-size: 0.9rem; font-weight: 500; }
+  dl :global(.careful), dl :global(.urgent) { background: linear-gradient(var(--orange), var(--orange)) 0 50% / 3px calc(100% - 1.6rem) no-repeat; margin-left: -1.25rem; padding-left: 1.25rem; }
+  .foot { min-height: 1.6rem; margin: 0; padding: 0.95rem 1.25rem; color: var(--ink-2); box-sizing: content-box; }
+
+  .but { margin-top: clamp(2.25rem, 5vw, 3.25rem); max-width: 44rem; font-size: var(--step-2); font-weight: 300; line-height: 1.3; letter-spacing: -0.015em; text-wrap: balance; }
+  .where { margin-top: 2rem; padding-top: 1.1rem; border-top: 1px solid var(--line); color: var(--ink-2); }
+  .where h3 { color: var(--ink); font-size: var(--step-0); font-weight: 600; letter-spacing: 0; line-height: 1.4; }
+  .where p { margin-top: 0.3rem; max-width: 46rem; }
+</style>

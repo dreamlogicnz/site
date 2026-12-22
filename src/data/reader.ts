@@ -1,7 +1,40 @@
-// "This one's real": the message reader on the home page. These are its words, and the sample messages to try it on.
+// "This one's real": the message reader on the home page. These are its words, its limits and the messages to try it on.
 // The page (src/components/Reader.astro) and the part that does the reading (src/worker.ts) both use this file.
 export const reader = {
-  most: 1000, // characters in a message
+  on: true, // false takes the whole section off the page and stops anything being read
+  least: 12, // characters in a message
+  most: 1000,
+  heading: 'This one’s real',
+  intro: 'Everything above is a made-up example. This isn’t. Pick a message, change it, or write the messiest one you can think of, and an AI will read it while you wait.',
+  label: 'The message',
+  choose: 'Messages to try',
+  own: 'Write your own',
+  placeholder: 'Write it the way your customers do.',
+  read: 'Read it',
+  reading: 'Reading',
+  change: 'Change the message',
+  result: 'What it made of it',
+  empty: 'Press “Read it” and this fills in.',
+  rows: { from: 'From', wants: 'Wants', careful: 'Careful', urgent: 'Urgent', check: 'Check first' },
+  yes: 'Yes.',
+  no: 'No.',
+  unsaid: 'It doesn’t say',
+  nothing: 'There’s nothing in there it can act on, so it isn’t guessing.',
+  // {s} is how long it took, timed in the visitor's browser.
+  done: 'Read in {s} seconds. Nothing was saved.',
+  where: {
+    heading: 'Where your message goes',
+    body: 'To an AI model run by the company that hosts this site, then straight back to you. It may be read outside New Zealand. They say they don’t keep it or train on it, and we never see it. Leave out anything private all the same.',
+  },
+  // Leads into the next section, which is about joining things up.
+  but: 'It can read, but it can’t look anyone up, check what they were charged or book the job. It isn’t connected to anything. That’s the part we build.',
+  errors: {
+    short: 'Give it a few more words to go on.',
+    often: 'That’s a few in a row. Give it a minute, then try again.',
+    full: 'It’s hit its limit for today. Everything we build has one. Try it tomorrow, or email the message to us and a person will read it.',
+    slow: 'That took too long, so it stopped. Try again.',
+    wrong: 'It couldn’t make sense of that one. Try again, or change the wording.',
+  },
   teams: ['Jobs', 'Accounts', 'Sales', 'A manager'],
   samples: [
     {
