@@ -3,18 +3,14 @@ import Base from '../layouts/Base.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import CopyPaste from '../components/CopyPaste.astro';
-import Jobs from '../components/Jobs.astro';
-import Film from '../components/Film.astro';
+import OneJob from '../components/OneJob.astro';
 import WorkedExamples from '../components/WorkedExamples.astro';
 import Reader from '../components/Reader.astro';
-import { reader } from '../data/reader';
 import DataDiagram from '../components/DataDiagram.astro';
-import CostNow from '../components/CostNow.astro';
-import Papers from '../components/Papers.astro';
-import Questions from '../components/Questions.astro';
-import {
-  site, hero, demo, work, examples, why, cost, options, engage, papers, questions, data, about, contact, mailto,
-} from '../data/site';
+import Jobs from '../components/Jobs.astro';
+import Steps from '../components/Steps.astro';
+import { reader } from '../data/reader';
+import { site, hero, examples, why, work, engage, data, about, contact, mailto } from '../data/site';
 ---
 <Base>
   <header class="dark hero">
@@ -33,14 +29,16 @@ import {
   </header>
 
   <main id="main">
-    <section id="example" class="dark screen-only">
-      <Film />
+    <section id="example" class="sec navy one-job">
+      <OneJob />
     </section>
 
-    <section id="deal" class="sec cloud">
-      <div class="wrap">
-        <h2>{examples.heading}</h2>
-        <p class="intro">{examples.intro}</p>
+    <section id="left" class="sec cloud">
+      <div class="wrap split">
+        <div>
+          <h2>{examples.heading}</h2>
+          <p class="intro">{examples.intro}</p>
+        </div>
         <WorkedExamples />
       </div>
     </section>
@@ -57,7 +55,7 @@ import {
       </div>
     </section>
 
-    <section id="work" class="sec cloud">
+    <section id="work" class="sec">
       <div class="wrap">
         <h2>{work.heading}</h2>
         <p class="intro">{work.intro}</p>
@@ -65,87 +63,12 @@ import {
       </div>
     </section>
 
-    <section id="cost" class="sec">
-      <div class="wrap">
-        <h2>{cost.heading}</h2>
-        <p class="intro">{cost.intro}</p>
-        <CostNow />
-      </div>
-    </section>
-
-    <section class="sec cloud">
-      <div class="wrap">
-        <h2>{options.heading}</h2>
-        <p class="intro">{options.intro}</p>
-        <ul class="others">
-          {options.items.map((o) => (
-            <li>
-              <h3>{o.title}</h3>
-              <p>{o.body}</p>
-            </li>
-          ))}
-        </ul>
-        <div class="us">
-          <h3>{options.us.title}</h3>
-          <ul>
-            {options.us.points.map((pt) => <li>{pt}</li>)}
-          </ul>
-          <div class="us-act">
-            <p>{options.us.body}</p>
-            <a class="btn btn-primary" href="#contact">{options.us.cta}</a>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section id="engage" class="sec">
+    <section id="pricing" class="sec cloud">
       <div class="wrap">
         <h2>{engage.heading}</h2>
         <p class="intro">{engage.intro}</p>
-        <ol class="steps">
-          {engage.steps.map((s, i) => (
-            <li class="step">
-              <span class="marker" aria-hidden="true">{i + 1}</span>
-              <h3>{s.name}</h3>
-              <p class="meta"><span>{s.duration}</span><strong>{s.price}</strong></p>
-              <p>{s.body}</p>
-              <ul class="points">
-                {s.points.map((pt) => <li>{pt}</li>)}
-              </ul>
-              <p class="note">{s.note}</p>
-            </li>
-          ))}
-        </ol>
-        <div class="aside">
-          <p>{engage.aside}</p>
-          <a class="btn btn-primary" href="#contact">{contact.cta.label}</a>
-        </div>
-      </div>
-    </section>
-
-    <section id="paper" class="sec cloud">
-      <div class="wrap">
-        <h2>{papers.heading}</h2>
-        <p class="intro">{papers.intro}</p>
-        <Papers />
-      </div>
-    </section>
-
-    <section id="questions" class="sec">
-      <div class="wrap split">
-        <h2>{questions.heading}</h2>
-        <Questions />
-      </div>
-    </section>
-
-    <section id="data" class="sec cloud">
-      <div class="wrap split">
-        <h2>{data.heading}</h2>
-        <div class="data-body">
-          <p>{data.intro}</p>
-          <ul class="points">{data.short.map((x) => <li>{x}</li>)}</ul>
-          <p class="all"><a href="/security/">{data.more}</a></p>
-        </div>
+        <Steps short />
+        <p class="all"><a href="/pricing/">{engage.more}</a></p>
       </div>
     </section>
 
@@ -153,9 +76,22 @@ import {
       <div class="wrap split">
         <h2>{about.heading}</h2>
         <div class="about-body">
-          {about.paragraphs.map((p) => <p>{p}</p>)}
+          {about.paragraphs.slice(0, 2).map((p) => <p>{p}</p>)}
           <p class="statement">{about.statement}</p>
-          {about.more.map((p) => <p>{p}</p>)}
+          <details>
+            <summary>{about.moreLabel}</summary>
+            {[...about.paragraphs.slice(2), ...about.more].map((p) => <p>{p}</p>)}
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section id="data" class="sec cloud">
+      <div class="wrap split">
+        <h2>{data.heading}</h2>
+        <div class="data-body">
+          <ul class="points">{data.short.map((x) => <li>{x}</li>)}</ul>
+          <p class="all"><a href="/security/">{data.more}</a></p>
         </div>
       </div>
     </section>
@@ -178,35 +114,12 @@ import {
           <button type="button" class="copy" data-copy={site.email} data-copied={contact.copy.done} hidden>{contact.copy.label}</button>
           <span class="sr-only" role="status" data-copy-status></span>
         </div>
-        <p class="clock" data-clock={JSON.stringify({ ...contact.clock, each: papers.findings.steps[1].minutes, of: demo.of })} hidden></p>
       </div>
     </section>
   </main>
 
   <SiteFooter />
 </Base>
-
-<script>
-  // How long the page has been open, in invoices. Nothing's recorded: it's the browser's own clock.
-  const clock = document.querySelector<HTMLElement>('[data-clock]')!;
-  const { early, later, over, each, of } = JSON.parse(clock.dataset.clock!);
-  const small = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
-  const tens = ['', '', 'twenty', 'thirty', 'forty', 'fifty'];
-  const say = (n: number) => (n < 20 ? small[n] : n < 60 ? tens[Math.floor(n / 10)] + (n % 10 ? `-${small[n % 10]}` : '') : String(n));
-  const big = (w: string) => w[0].toUpperCase() + w.slice(1);
-  const tell = () => {
-    const minutes = Math.round(performance.now() / 60000), done = Math.floor(minutes / each);
-    const time = minutes < 1 ? 'less than a minute' : minutes === 1 ? 'about a minute' : `${say(minutes)} minutes`;
-    clock.textContent = done >= of ? over : (done ? later : early).replace('{time}', time).replace('{done}', say(done)).replace('{left}', big(say(of - done)));
-  };
-  let ticking: ReturnType<typeof setInterval> | undefined;
-  clock.hidden = false;
-  tell();
-  new IntersectionObserver((es) => {
-    clearInterval(ticking);
-    if (es[es.length - 1].isIntersecting) { tell(); ticking = setInterval(tell, 15000); }
-  }).observe(clock);
-</script>
 
 <style>
   /* Hero */
@@ -216,65 +129,32 @@ import {
   h1 { font-size: var(--step-4); font-weight: 300; letter-spacing: -0.035em; line-height: 1.02; max-width: 7.9em; }
   .lead { margin-top: 1.5rem; max-width: 34rem; font-size: var(--step-1); font-weight: 300; line-height: 1.5; color: var(--mist); }
 
+  /* Carries on from the opening, so it doesn't need all the room above it */
+  .one-job { padding-top: clamp(1.5rem, 3vw, 2.5rem); }
+
   /* AI and data: the dark middle of the page */
   .why { background: radial-gradient(ellipse at 15% 85%, #2c3f4d 0%, var(--navy) 60%); color: var(--mist); }
   .why h2 { color: #fff; }
   .why-body, .about-body, .data-body { display: grid; gap: 1.25rem; max-width: 40rem; font-size: var(--step-1); font-weight: 300; line-height: 1.55; }
 
-  /* What else could you do */
-  .others { display: grid; gap: 1.5rem; margin: 2.5rem 0 0; padding: 0; list-style: none; }
-  .others li { padding-top: 1.1rem; border-top: 1px solid var(--slate); }
-  .others h3 { font-size: var(--step-1); font-weight: 600; line-height: 1.25; }
-  .others p { margin-top: 0.6rem; color: var(--ink-2); }
-  @media (width >= 40rem) { .others { grid-template-columns: 1fr 1fr; gap: 2.5rem 2rem; } }
-  @media (width >= 68rem) { .others { grid-template-columns: repeat(4, 1fr); } }
-  .us { display: grid; gap: 1.5rem; margin-top: clamp(2.25rem, 5vw, 3rem); padding: clamp(1.5rem, 4vw, 2.5rem); border-radius: 0.75rem; background: var(--navy); color: #f3f5f6; }
-  .us h3 { font-size: var(--step-2); font-weight: 600; }
-  .us ul { display: grid; gap: 0.6rem; margin: 0; padding: 0; list-style: none; font-size: var(--step-1); font-weight: 300; line-height: 1.4; }
-  .us li { position: relative; padding-left: 1.6rem; }
-  .us li::before { content: ''; position: absolute; top: 0.55em; left: 0; width: 0.6rem; height: 0.6rem; background: var(--orange); }
-  .us-act p { margin-bottom: 1rem; color: var(--mist); }
-  @media (width >= 60rem) { .us { grid-template-columns: auto 1fr auto; gap: 4rem; align-items: center; } }
-
-  /* Pricing steps */
-  .steps { display: grid; gap: 2.25rem; margin: clamp(2.25rem, 5vw, 3rem) 0 0; padding: 0; list-style: none; }
-  .step { position: relative; padding-left: 3.5rem; }
-  .marker {
-    position: absolute; top: -0.2rem; left: 0;
-    display: grid; place-items: center; width: 2.25rem; height: 2.25rem;
-    border-radius: 50%; background: var(--navy); color: #fff; font-size: 1rem; font-weight: 600;
-  }
-  .step:last-child .marker { background: var(--orange); color: var(--navy); }
-  .step:not(:last-child)::after {
-    content: ''; position: absolute; top: 2.4rem; bottom: -2.3rem; left: calc(1.125rem - 1px);
-    width: 2px; background: var(--slate);
-  }
-  .step h3 { font-size: var(--step-2); font-weight: 600; }
-  .meta {
-    display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.25rem 1rem;
-    margin: 0.6rem 0 0.9rem; padding-bottom: 0.9rem; border-bottom: 1px solid var(--line); color: var(--ink-2);
-  }
-  .meta strong { color: var(--ink); font-weight: 600; }
-  .points { display: grid; gap: 0.5rem; margin: 0.9rem 0 0; padding: 0; list-style: none; }
-  .points li { position: relative; padding-left: 1.3rem; text-wrap: pretty; }
-  .points li::before { content: ''; position: absolute; top: 0.55em; left: 0; width: 0.5rem; height: 0.5rem; background: var(--slate); }
-  .step .note { margin-top: 0.9rem; font-size: 0.95rem; color: var(--ink-2); }
-  @media (width >= 60rem) {
-    .steps { grid-template-columns: repeat(3, 1fr); gap: 2.5rem; }
-    .step { padding-top: 3.75rem; padding-left: 0; }
-    .marker { top: 0; }
-    .step:not(:last-child)::after { inset: calc(1.125rem - 1px) -2.1rem auto 2.6rem; width: auto; height: 2px; }
-  }
-  .aside { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.25rem 3rem; margin-top: 2.5rem; padding-top: 1.75rem; border-top: 1px solid var(--line); }
-  .aside p { max-width: 36rem; color: var(--ink-2); }
-
-  /* Data and security */
-  .data-body .points { margin: 0; font-weight: 400; }
-  .all { font-weight: 400; }
+  /* Links to the longer version */
+  .all { font-weight: 400; font-size: var(--step-1); }
+  section > .wrap > .all { margin-top: 2rem; }
   .all a { display: inline-block; padding-block: 0.35rem; color: var(--orange-ink); text-underline-offset: 4px; }
   .all a:hover { color: var(--ink); }
 
-  .statement { margin-block: 1rem; font-size: var(--step-3); font-weight: 300; line-height: 1.12; letter-spacing: -0.03em; text-wrap: balance; }
+  /* Data and security */
+  .points { display: grid; gap: 0.5rem; margin: 0; padding: 0; list-style: none; font-weight: 400; }
+  .points li { position: relative; padding-left: 1.3rem; text-wrap: pretty; }
+  .points li::before { content: ''; position: absolute; top: 0.55em; left: 0; width: 0.5rem; height: 0.5rem; background: var(--slate); }
+
+  /* Who we are */
+  .statement { margin-block: 0.75rem; font-size: var(--step-3); font-weight: 300; line-height: 1.12; letter-spacing: -0.03em; text-wrap: balance; }
+  details p { margin-top: 1.1rem; }
+  summary { width: fit-content; padding-block: 0.35rem; color: var(--orange-ink); font-weight: 400; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary:hover { color: var(--ink); }
+  @media print { details::details-content { content-visibility: visible; height: auto; } }
 
   /* Contact */
   .next-steps { margin: 2.5rem 0 0; padding: 0; list-style: none; counter-reset: step; display: grid; gap: 1.5rem; max-width: 60rem; }
@@ -287,7 +167,4 @@ import {
   .email:hover { color: #fff; }
   .copy { min-height: 2.75rem; padding: 0.4rem 0.9rem; border: 1px solid var(--steel); border-radius: 0.4rem; background: none; color: var(--mist); font: 400 0.95rem/1.2 var(--font); cursor: pointer; }
   .copy:hover { border-color: var(--slate); color: #fff; }
-  .clock { margin-top: clamp(2.5rem, 6vw, 4rem); max-width: 40rem; min-height: 4.5em; font-weight: 300; color: var(--slate); }
-  @media (width >= 48rem) { .clock { min-height: 3.2em; } }
-  @media print { .clock { display: none; } }
 </style>

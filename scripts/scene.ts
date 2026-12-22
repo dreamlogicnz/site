@@ -1,18 +1,14 @@
-// "One job, start to finish", as one scene. Where all forty invoices are at any point in it.
-// `s` is how far through the scene the visitor has scrolled, in screens: 0 is when it takes over the
-// window. `t` is a clock, for the drifting about. The same `s` always gives the same picture, so it
-// runs backwards as well as forwards.
-import { sheet, blend, span, ease, out, mix, dice, STOPPED, type Sheet, type Gate } from './paper';
+// Where forty invoices are at any point in one job, from coming in to being dealt with. scene-stills.py uses it to
+// make the pictures in public/film/. `s` is how far through it is and `t` is a clock, for the drifting about.
+import { sheet, blend, span, ease, out, mix, dice, STOPPED, type Sheet, type Gate } from '/src/scripts/paper.ts';
 
 export const OF = 40;
-// Which of the forty stop, in the order they come through.
-const STOPS = [10, 21, 36];
+// Which of the forty stop, and why: 0 the price is over the list, 1 a possible duplicate, 2 nobody ordered it.
+const WHY: Record<number, number> = { 5: 0, 10: 0, 19: 1, 24: 0, 30: 2, 36: 2 };
+// One of each comes forward at the end. The others stay where they are.
+const FORWARD = [10, 19, 30];
 // When each part happens, in screens.
 export const AT = { arrive: -0.8, leave: 0.62, first: 1.06, last: 2.0, deal: 2.0, dealt: 2.62, forward: 3.02, end: 3.9 };
-// Which words are showing: the first from the start, then one from each of these points on.
-export const CUES = [0.78, 2.1, 3.06];
-// And how far the three reasons have faded in under the last three.
-export const reasons = (s: number) => span(s, AT.forward + 0.34, AT.forward + 0.56);
 
 export interface Box { x: number; y: number; w: number; h: number }
 // The window, the part of it the paper has to itself, and where the last three end up. All measured from the page.
@@ -41,7 +37,7 @@ const passes = (i: number) => mix(AT.first, AT.last, i / (OF - 1));
 
 export function pose(i: number, s: number, t: number, st: Stage): Sheet {
   const L = layout(st), { cx, cy, rw, rh } = L, d = (n: number) => dice(i, n), c = (n: number) => d(n) - 0.5;
-  const stop = STOPS.indexOf(i), art = stop < 0 ? (i * 5 + (i >> 3)) % STOPPED : STOPPED + stop;
+  const stops = i in WHY, stop = FORWARD.indexOf(i), art = stops ? STOPPED + WHY[i] : (i * 5 + (i >> 3)) % STOPPED;
 
   // 1. They come in from above and behind the viewer, and hang about in a loose crowd.
   const an = i * 2.39996 + t * 0.05, r = Math.sqrt((i + 0.6) / OF);
@@ -68,7 +64,7 @@ export function pose(i: number, s: number, t: number, st: Stage): Sheet {
   const lane = sheet({
     art, h: L.lane, x: G.x + go * nx, y: G.y + Math.sin(t * 1.3 + i) * 3, z,
     rx: G.rx * 0.6, ry: FACE + Math.sin(t * 0.8 + i) * 0.04, rz: Math.sin(i * 2.1) * 0.03, bend: 0.2 + Math.sin(t + i) * 0.08, dir: 0,
-    hot: stop < 0 ? 0 : span(go, 0, 30), a: seen,
+    hot: stops ? span(go, 0, 30) : 0, a: seen,
   });
   const went = ease(span(s, AT.leave + d(14) * 0.1, AT.leave + 0.3 + d(14) * 0.14));
   let at = blend(crowd, lane, went);
@@ -79,10 +75,10 @@ export function pose(i: number, s: number, t: number, st: Stage): Sheet {
   if (dealt > 0) {
     const col = i % L.cols, row = Math.floor(i / L.cols), lean = mix(0.5, 0.16, span(s, AT.deal, AT.forward));
     const gx = (col - (L.cols - 1) / 2) * L.pitch, gy = ((L.rows - 1) / 2 - row) * L.pitch * 1.4142, back = ease(span(s, AT.forward - 0.08, AT.forward + 0.5));
-    const up = stop < 0 ? 0 : 1;
+    const up = stops ? 1 : 0;
     const placed = sheet({
       art, h: L.pitch * 1.4142 * (up ? 1.16 : 0.88), x: cx + gx * Math.cos(lean), y: cy + gy * (1 - back * 0.25) + back * rh * 0.2 + up * Math.sin(t * 1.1 + i) * 2, z: gx * Math.sin(lean) + up * L.pitch * 0.7 - back * 900,
-      rx: up * Math.sin(t * 0.8 + i) * 0.08, ry: -lean + up * Math.sin(t * 0.9 + i * 2) * 0.14, rz: up * [0.08, -0.07, 0.06][Math.max(stop, 0)],
+      rx: up * Math.sin(t * 0.8 + i) * 0.08, ry: -lean + up * Math.sin(t * 0.9 + i * 2) * 0.14, rz: up * (i % 2 ? 0.07 : -0.06),
       bend: up * 0.2, dir: 0.5, hot: up, tick: up ? 0 : out(span(dealt, 0.75, 1)), dim: back * 0.86, a: 1 - back * 0.65,
     });
     // From beyond the edge, on the side they left by.
@@ -102,10 +98,3 @@ export function pose(i: number, s: number, t: number, st: Stage): Sheet {
 }
 
 export const all = (s: number, t: number, st: Stage) => Array.from({ length: OF }, (_, i) => pose(i, s, t, st));
-
-// How many have been read, matched and stopped so far.
-export function tally(s: number) {
-  let read = 0, stopped = 0;
-  for (let i = 0; i < OF; i++) if (s > passes(i)) { read++; if (STOPS.includes(i)) stopped++; }
-  return { read, matched: read - stopped, stopped };
-}

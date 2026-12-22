@@ -1,0 +1,87 @@
+---
+// Everything about price: the three steps in full, what you get in writing, the calculator, the other ways to deal
+// with the job, and the questions a careful buyer asks. The home page has a short version of the steps.
+import Base from '../layouts/Base.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import Steps from '../components/Steps.astro';
+import Papers from '../components/Papers.astro';
+import CostNow from '../components/CostNow.astro';
+import Options from '../components/Options.astro';
+import Questions from '../components/Questions.astro';
+import { site, pricing as t, engage, papers, cost, options, questions, contact, mailto } from '../data/site';
+---
+<Base title={`${t.title} | ${site.name}`} description={t.description} image="pricing" imageAlt={engage.heading}>
+  <header class="dark top">
+    <SiteHeader />
+    <div class="wrap">
+      <h1>{engage.heading}</h1>
+      <p class="lead">{engage.intro}</p>
+    </div>
+  </header>
+
+  <main id="main">
+    <section id="steps" class="sec first">
+      <div class="wrap">
+        <Steps />
+        <div class="aside">
+          <p>{engage.aside}</p>
+          <a class="btn btn-primary" href="/#contact">{contact.cta.label}</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="paper" class="sec cloud">
+      <div class="wrap">
+        <h2>{papers.heading}</h2>
+        <p class="intro">{papers.intro}</p>
+        <Papers />
+      </div>
+    </section>
+
+    <section id="cost" class="sec">
+      <div class="wrap">
+        <h2>{cost.heading}</h2>
+        <p class="intro">{cost.intro}</p>
+        <CostNow />
+      </div>
+    </section>
+
+    <section id="options" class="sec cloud">
+      <div class="wrap">
+        <h2>{options.heading}</h2>
+        <p class="intro">{options.intro}</p>
+        <Options />
+      </div>
+    </section>
+
+    <section id="questions" class="sec">
+      <div class="wrap split">
+        <h2>{questions.heading}</h2>
+        <Questions />
+      </div>
+    </section>
+
+    <section class="sec navy">
+      <div class="wrap">
+        <h2>{t.end.heading}</h2>
+        <p class="intro">{t.end.body}</p>
+        <div class="actions">
+          <a class="btn btn-primary" href={mailto(contact.cta.subject, contact.emailBody)}>{contact.cta.label}</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <SiteFooter />
+</Base>
+
+<style>
+  .top { padding-bottom: clamp(3rem, 7vw, 5rem); }
+  .top .wrap:last-child { padding-top: clamp(1.5rem, 4vw, 3rem); }
+  h1 { font-size: clamp(2.4rem, 1.5rem + 3.7vw, 4.25rem); font-weight: 300; letter-spacing: -0.035em; line-height: 1.05; max-width: 10.5em; }
+  .lead { margin-top: 1.4rem; max-width: 37rem; font-size: var(--step-1); font-weight: 300; line-height: 1.55; color: var(--mist); }
+  .first { padding-top: clamp(1rem, 3vw, 2.5rem); }
+  .aside { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.25rem 3rem; margin-top: 2.5rem; padding-top: 1.75rem; border-top: 1px solid var(--line); }
+  .aside p { max-width: 36rem; color: var(--ink-2); }
+</style>

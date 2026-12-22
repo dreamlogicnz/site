@@ -1,0 +1,57 @@
+---
+// The three steps. `short` is the home page's version: what each is called, how long, how much, and one line.
+import { engage } from '../data/site';
+interface Props { short?: boolean }
+const { short } = Astro.props;
+const Name = short ? 'h3' : 'h2'; // on the pricing page they come straight after the page's own heading
+---
+<ol class:list={['steps', { short }]}>
+  {engage.steps.map((s, i) => (
+    <li class="step">
+      <span class="marker" aria-hidden="true">{i + 1}</span>
+      <Name class="name">{s.name}</Name>
+      <p class="meta"><span>{s.duration}</span><strong>{s.price}</strong></p>
+      <p>{s.body}</p>
+      {!short && (
+        <>
+          <ul class="points">{s.points.map((pt) => <li>{pt}</li>)}</ul>
+          <p class="note">{s.note}</p>
+        </>
+      )}
+    </li>
+  ))}
+</ol>
+
+<style>
+  .steps { display: grid; gap: 2.25rem; margin: clamp(2.25rem, 5vw, 3rem) 0 0; padding: 0; list-style: none; }
+  .short { gap: 1.75rem; }
+  .step { position: relative; padding-left: 3.5rem; }
+  .marker {
+    position: absolute; top: -0.2rem; left: 0;
+    display: grid; place-items: center; width: 2.25rem; height: 2.25rem;
+    border-radius: 50%; background: var(--navy); color: #fff; font-size: 1rem; font-weight: 600;
+  }
+  .step:last-child .marker { background: var(--orange); color: var(--navy); }
+  .step:not(:last-child)::after {
+    content: ''; position: absolute; top: 2.4rem; bottom: -2.3rem; left: calc(1.125rem - 1px);
+    width: 2px; background: var(--slate);
+  }
+  .short .step:not(:last-child)::after { bottom: -1.8rem; }
+  .step .name { font-size: var(--step-2); font-weight: 600; }
+  .meta {
+    display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.25rem 1rem;
+    margin: 0.6rem 0 0.9rem; padding-bottom: 0.9rem; border-bottom: 1px solid var(--line); color: var(--ink-2);
+  }
+  .short .meta { margin: 0.35rem 0 0.6rem; padding-bottom: 0.6rem; }
+  .meta strong { color: var(--ink); font-weight: 600; }
+  .points { display: grid; gap: 0.5rem; margin: 0.9rem 0 0; padding: 0; list-style: none; }
+  .points li { position: relative; padding-left: 1.3rem; text-wrap: pretty; }
+  .points li::before { content: ''; position: absolute; top: 0.55em; left: 0; width: 0.5rem; height: 0.5rem; background: var(--slate); }
+  .note { margin-top: 0.9rem; font-size: 0.95rem; color: var(--ink-2); }
+  @media (width >= 60rem) {
+    .steps { grid-template-columns: repeat(3, 1fr); gap: 2.5rem; }
+    .step { padding-top: 3.75rem; padding-left: 0; }
+    .marker { top: 0; }
+    .step:not(:last-child)::after { inset: calc(1.125rem - 1px) -2.1rem auto 2.6rem !important; width: auto; height: 2px; }
+  }
+</style>

@@ -57,7 +57,7 @@ const fields = ['supplier', 'number', 'date', 'total'] as const;
       <button type="button" data-to="hand" aria-pressed="false">{demo.hand}</button>
       <button type="button" data-to="auto" aria-pressed="true">{demo.auto}</button>
     </div>
-    <p class="status"><span data-status>{demo.status.done}</span> <a href="#deal" data-example="invoices">{demo.link}</a></p>
+    <p class="status"><span data-status>{demo.status.done}</span> <a href="#left" data-example="invoices">{demo.link}</a></p>
     <button type="button" class="pause" data-pause hidden>{demo.pause}</button>
   </div>
   <p class="sr-only" role="status" data-say-aloud></p>
@@ -217,7 +217,7 @@ const fields = ['supplier', 'number', 'date', 'total'] as const;
       requestAnimationFrame(tick);
     });
 
-    // The pile takes off. Thirty-seven go into the accounts. Three are held back, then join the list of what needs you.
+    // The pile takes off. Most go into the accounts. The rest are held back, then drop onto the reason each one stopped.
     async function fly(id: number, sky: Paper) {
       const { sheet, blend, mix, span, ease, out, dice, STOPPED } = kit;
       const air = $('[data-air]');
@@ -225,20 +225,21 @@ const fields = ['supplier', 'number', 'date', 'total'] as const;
       sky.fit();
       const pileAt = sky.spot(inv), list = sky.spot($('[data-feed]')), window_ = sky.spot($('.acc')), rows = Array.from($('.stopped').children).map((li) => sky.spot(li));
       const S = sky.spot(scene).w, em = parseFloat(getComputedStyle(scene).fontSize), done = Number(count.textContent!.split(' ')[0]) - 1, total = demo.of - done;
-      const stops = [Math.round(total * 0.3), Math.round(total * 0.55), Math.round(total * 0.82)];
+      // Which ones stop, and why. The reasons are in the same order as `demo.stopped`: three, one and two of them.
+      const why = [0, 1, 0, 2, 0, 2], stops = why.map((_, i) => Math.round(total * (0.18 + i * 0.13)));
       const each = 1350, spread = 1750, held = each + spread + 260, end = held + 620;
       const leaves = (j: number) => spread * Math.pow(j / total, 0.82);
       sky.wide = pileAt.w / pileAt.h;
       // Where the three hang: spread across the accounts, but never off the edge of the window.
       const from = window_.x - window_.w * 0.31, edge = document.documentElement.clientWidth - air.getBoundingClientRect().left - sky.w / 2;
-      const gap = (Math.min(window_.x + window_.w * 0.31, edge - 20 - pileAt.h * 0.42 * sky.wide * 0.62) - from) / 2;
+      const gap = (Math.min(window_.x + window_.w * 0.31, edge - 20 - pileAt.h * 0.42 * sky.wide * 0.62) - from) / (stops.length - 1);
       let landedBefore = -1;
       await frames(end, id, (t) => {
         const sheets: Sheet[] = [];
         let gone = 0, landed = 0, waiting = 0;
         for (let j = 0; j < total; j++) if (t > leaves(j)) gone = j + 1;
         for (let j = 0; j < total; j++) {
-          const stop = stops.indexOf(j), d = (n: number) => dice(j + 3, n), c = (n: number) => d(n) - 0.5, art = stop < 0 ? (j ? (done + j * 3) % 8 : done % 4) : STOPPED + stop;
+          const stop = stops.indexOf(j), d = (n: number) => dice(j + 3, n), c = (n: number) => d(n) - 0.5, art = stop < 0 ? (j ? (done + j * 3) % 8 : done % 4) : STOPPED + why[stop];
           const u = span(t, leaves(j), leaves(j) + each), under = j - gone;
           if (u === 0) {
             // Still in the pile. Only the top few can be seen.
@@ -267,12 +268,12 @@ const fields = ['supplier', 'number', 'date', 'total'] as const;
             sheets.push(over);
           } else {
             // It won't go in. It waits over the window until the rest are done, then drops into the list below.
-            const hang = sheet({ art, hot: 1, x: from + stop * gap, y: window_.y - window_.h * 0.16 + Math.sin(t / 340 + stop * 2) * em * 0.25, z: 40 + stop * 34, h: pileAt.h * 0.42, rz: [0.07, -0.05, 0.06][stop], ry: Math.sin(t / 420 + stop) * 0.12, bend: 0.2 });
+            const hang = sheet({ art, hot: 1, x: from + stop * gap, y: window_.y - window_.h * 0.16 + Math.sin(t / 340 + stop * 2) * em * 0.25, z: 40 + stop * 22, h: pileAt.h * 0.38, rz: [0.07, -0.05, 0.06, -0.06, 0.05, -0.07][stop], ry: Math.sin(t / 420 + stop) * 0.12, bend: 0.2 });
             const s1 = ease(span(u, 0.5, 1));
             const at = blend(over, hang, s1);
             at.hot = span(u, 0.55, 0.8);
             if (u > 0.8) waiting++;
-            const drop = ease(span(t, held + stop * 90, held + stop * 90 + 420)), row = rows[stop];
+            const drop = ease(span(t, held + stop * 55, held + stop * 55 + 420)), row = rows[why[stop]];
             sheets.push(blend(at, { ...hang, x: row.x - row.w / 2 + em * 0.35, y: row.y, z: 10, h: em * 1.2, rz: 0, ry: 0, bend: 0, a: 0 }, drop));
           }
         }
@@ -293,7 +294,7 @@ const fields = ['supplier', 'number', 'date', 'total'] as const;
       });
     }
 
-    // Automated: the pile goes, thirty-seven land in the accounts, three wait for a person.
+    // Automated: the pile goes, most of it lands in the accounts and the rest wait for a person.
     async function automated(id: number) {
       press('auto');
       say.textContent = '';
