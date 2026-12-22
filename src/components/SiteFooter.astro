@@ -1,0 +1,46 @@
+---
+import Logo from './Logo.astro';
+import { site, footer, mailto } from '../data/site';
+import { jobs } from '../data/jobs';
+const year = new Date().getFullYear();
+---
+<footer class="footer">
+  <div class="wrap cols">
+    <div class="who">
+      <a href="/" class="home" aria-label={`${site.name} home`}><Logo size={30} wordRem={1.35} /></a>
+      <p>{footer.tagline}</p>
+    </div>
+    <nav aria-label={footer.jobs}>
+      <h2>{footer.jobs}</h2>
+      <ul>{jobs.map((j) => <li><a href={`/jobs/${j.slug}/`}>{j.name}</a></li>)}</ul>
+    </nav>
+    <nav aria-label={footer.more}>
+      <h2>{footer.more}</h2>
+      <ul>{footer.links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}</ul>
+    </nav>
+    <div>
+      <h2>{footer.talk}</h2>
+      <p><a href={mailto()}>{site.email}</a></p>
+    </div>
+  </div>
+  <p class="wrap end">© {year} {site.name}</p>
+</footer>
+
+<style>
+  .footer { padding-block: clamp(2.5rem, 6vw, 4rem) 1.75rem; background: var(--navy); color: var(--slate); border-top: 1px solid var(--navy-2); font-size: 0.95rem; }
+  .cols { display: grid; grid-template-columns: 1.25fr 1fr; gap: 2rem 1.25rem; }
+  .who, .cols > :last-child { grid-column: 1 / -1; }
+  .home { color: var(--mist); text-decoration: none; }
+  .who p { margin-top: 0.9rem; max-width: 18rem; }
+  h2 { font-size: 0.95rem; font-weight: 600; letter-spacing: 0; line-height: 1.6; color: #fff; }
+  ul { margin: 0; padding: 0; list-style: none; }
+  li a, div > p > a { display: inline-block; padding-block: 0.3rem; }
+  .cols a:not(.home) { color: var(--mist); text-decoration-color: transparent; text-underline-offset: 4px; transition: text-decoration-color 0.15s; }
+  .cols div > p > a:not(.home) { text-decoration-color: currentColor; }
+  .cols a:hover { color: #fff; text-decoration-color: currentColor; }
+  .end { margin-top: 2.5rem; font-size: 0.9rem; }
+  @media (width >= 64rem) {
+    .cols { grid-template-columns: 1.6fr 1.2fr 0.8fr 1fr; gap: 3rem; }
+    .who, .cols > :last-child { grid-column: auto; }
+  }
+</style>

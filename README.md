@@ -6,15 +6,19 @@ The DreamLogic website. Astro static site, deployed on Cloudflare Workers (stati
 
 | Change | File |
 | --- | --- |
-| Any wording, prices, sectors, steps, contact email | `src/data/site.ts` |
-| Page layout and section styling | `src/pages/index.astro` |
-| Hero diagram | `src/components/FlowDiagram.astro` (steps come from `site.ts`) |
+| Any wording, prices, steps, contact email | `src/data/site.ts` |
+| The six jobs (home page panels and their own pages) | `src/data/jobs.ts` |
+| Home page layout | `src/pages/index.astro`, with bigger pieces in `src/components/` |
+| Job pages, IT page | `src/pages/jobs/[slug].astro`, `src/pages/security.astro` |
+| Header, slim header, footer | `src/components/SiteHeader.astro`, `src/components/SiteFooter.astro` |
+| Copy-and-paste demo in the opening | `src/components/CopyPaste.astro` (words and invoices come from `demo` in `site.ts`) |
+| Drawings of the six jobs | `src/components/JobDrawing.astro` |
+| Sample findings, data map and monthly report | `src/components/Papers.astro`, `src/components/DataMap.astro` (from `papers` in `site.ts`) |
 | "One job, start to finish" examples | `src/components/WorkedExamples.astro` (words and numbers come from `examples` in `site.ts`; each has to add up) |
 | "What's it costing you now?" calculator | `src/components/CostNow.astro` (ranges and verdicts come from `cost` in `site.ts`) |
 | Logo | `src/components/Logo.astro`, `public/favicon.svg` |
 | Brand colours, type scale, buttons | `src/styles/global.css` |
-| Picture shown when the link is shared | `public/link-preview.jpg`, 1200 × 630 (shows the hero headline, so remake it if that changes) |
-| Where "Book a free first call" leads | `public/_redirects` (the buttons all go to `/book`) |
+| Pictures shown when a link is shared | `public/share/`, made by `scripts/share-images.py` (run it again if a page heading or drawing changes) |
 | Security headers | `public/_headers` |
 | Search-engine visibility | `site.indexable` in `src/data/site.ts` (false = staging) |
 
@@ -24,7 +28,7 @@ The DreamLogic website. Astro static site, deployed on Cloudflare Workers (stati
 npm ci
 npm run dev      # local dev server at http://localhost:4321
 npm run build    # builds to ./dist
-npm run check    # post-build sanity checks (pages, files, anchors, examples' sums, noindex)
+npm run check    # post-build sanity checks (pages, files, links, made-up numbers agree, noindex)
 ```
 
 ## Deploying

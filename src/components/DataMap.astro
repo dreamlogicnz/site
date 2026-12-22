@@ -1,0 +1,40 @@
+---
+// A sample data map: what's read, where it goes and which country it's in, for one made-up job.
+import { papers } from '../data/site';
+const m = papers.map;
+---
+<div class="map">
+  <p class="t">{m.title}</p>
+  <div class="grid">
+    <div class="box a"><strong>{m.inbox.name}</strong><span>{m.inbox.sees}</span><em>{m.inbox.where}</em></div>
+    <div class="box b"><strong>{m.orders.name}</strong><span>{m.orders.sees}</span><em>{m.orders.where}</em></div>
+    <svg class="l1" viewBox="0 0 100 20" preserveAspectRatio="none" aria-hidden="true"><path d="M24 0V20M76 0V20" /></svg>
+    <div class="box us"><strong>{m.us.name}</strong><span>{m.us.sees}</span><em>{m.us.where}</em></div>
+    <svg class="l2" viewBox="0 0 100 20" preserveAspectRatio="none" aria-hidden="true"><path class="both" d="M24 0V20" /><path class="out" d="M76 0V20" /></svg>
+    <div class="box c"><strong>{m.ai.name}</strong><span>{m.ai.sees}</span><em>{m.ai.where}</em></div>
+    <div class="box d"><strong>{m.accounts.name}</strong><span>{m.accounts.sees}</span><em>{m.accounts.where}</em></div>
+  </div>
+  <p class="never">{m.never}</p>
+</div>
+
+<style>
+  .map { container-type: inline-size; font-size: 0.9rem; line-height: 1.4; }
+  .t { font-size: 1.1rem; font-weight: 600; line-height: 1.3; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; column-gap: 0.75rem; margin-top: 1rem; }
+  .box { display: flex; flex-direction: column; gap: 0.2rem; padding: 0.7rem 0.8rem 0.75rem; border: 1.5px solid var(--slate); border-radius: 0.35rem; background: var(--paper); }
+  .box strong { font-weight: 600; }
+  .box span { color: var(--ink-2); text-wrap: pretty; }
+  .box em { margin-top: auto; padding-top: 0.35rem; font-style: normal; font-weight: 500; }
+  .us { grid-column: 1 / -1; border: 2.5px solid var(--orange); }
+  svg { grid-column: 1 / -1; display: block; width: 100%; height: 1.4rem; overflow: visible; }
+  path { fill: none; stroke: var(--steel); stroke-width: 2px; vector-effect: non-scaling-stroke; }
+  .out { stroke: var(--orange); stroke-width: 3px; }
+  .both { stroke-dasharray: 4 4; }
+  .never { margin-top: 0.9rem; padding-top: 0.75rem; border-top: 1px solid var(--line); color: var(--ink-2); }
+  @container (width >= 34rem) {
+    .grid { grid-template-columns: 1fr 1fr; column-gap: 3rem; }
+    .box { padding: 1rem 1.15rem; }
+    .t { font-size: var(--step-1); }
+    svg { height: 2.25rem; }
+  }
+</style>
